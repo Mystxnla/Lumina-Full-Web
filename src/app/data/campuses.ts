@@ -95,23 +95,23 @@ export const INTERESTS = [
  * Bidang setiap jurusan dan subtes yang paling banyak dipakai.
  * Dipakai server tiruan untuk meniru rekomendasi dari LLM.
  */
-export const MAJOR_META: Record<string, { field: string; focus: "pu" | "pbm" }> = {
+export const MAJOR_META: Record<string, { field: string; focus: "pu" | "pbm" | "pk" | "pm" }> = {
   "ui-ilkom": { field: "teknologi", focus: "pu" },
   "ui-psi": { field: "kesehatan", focus: "pbm" },
   "ui-komun": { field: "komunikasi", focus: "pbm" },
-  "itb-if": { field: "teknologi", focus: "pu" },
+  "itb-if": { field: "teknologi", focus: "pk" },
   "itb-dkv": { field: "desain", focus: "pbm" },
-  "itb-sipil": { field: "desain", focus: "pu" },
+  "itb-sipil": { field: "desain", focus: "pk" },
   "ugm-kedok": { field: "kesehatan", focus: "pu" },
   "ugm-hukum": { field: "sosial", focus: "pbm" },
-  "ugm-ilkom": { field: "teknologi", focus: "pu" },
-  "its-if": { field: "teknologi", focus: "pu" },
-  "its-si": { field: "bisnis", focus: "pu" },
+  "ugm-ilkom": { field: "teknologi", focus: "pm" },
+  "its-if": { field: "teknologi", focus: "pm" },
+  "its-si": { field: "bisnis", focus: "pk" },
   "unair-farm": { field: "kesehatan", focus: "pu" },
   "unair-psi": { field: "kesehatan", focus: "pbm" },
   "unpad-hi": { field: "sosial", focus: "pbm" },
   "unpad-komun": { field: "komunikasi", focus: "pbm" },
-  "ipb-ilkom": { field: "teknologi", focus: "pu" },
+  "ipb-ilkom": { field: "teknologi", focus: "pk" },
   "ipb-pangan": { field: "kesehatan", focus: "pu" },
-  "ipb-agri": { field: "bisnis", focus: "pbm" },
+  "ipb-agri": { field: "bisnis", focus: "pm" },
 };

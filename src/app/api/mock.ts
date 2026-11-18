@@ -81,7 +81,7 @@ function freshProgress(userId: string): Progress {
   if (userId !== "u-tamat") return { campusId: null, majorId: null, diagnostic: null, chapters };
 
   // Akun "hampir tamat": semua bab selesai kecuali Review di bab terakhir.
-  const stars = [3, 2, 3, 3, 2];
+  const stars = [3, 2, 3, 3, 2, 3, 2, 3, 2];
   CHAPTERS.forEach((c, i) => {
     const last = i === CHAPTERS.length - 1;
     chapters[c.id] = {
@@ -229,14 +229,18 @@ function shortOf(name: string) {
  * Jika LLM gagal, backend tetap mengembalikan hasil aturan ini dengan source "fallback".
  */
 function recommend(weakness: WeaknessItem[], interests: string[], source: "ai" | "fallback") {
-  const subOf = (sub: string) => CHAPTERS.find((c) => c.submateri.includes(sub))?.subtestId ?? "pu";
-  const avg = (id: "pu" | "pbm") => {
+  type SubId = "pu" | "pbm" | "pk" | "pm";
+  const subOf = (sub: string): SubId =>
+    (CHAPTERS.find((c) => c.submateri.includes(sub))?.subtestId as SubId) ?? "pu";
+  const avg = (id: SubId) => {
     const items = weakness.filter((w) => subOf(w.submateri) === id);
     return items.length ? Math.round(items.reduce((s, w) => s + w.percent, 0) / items.length) : 0;
   };
-  const scores = { pu: avg("pu"), pbm: avg("pbm") };
-  const strongest: "pu" | "pbm" = scores.pu >= scores.pbm ? "pu" : "pbm";
-  const bestSub = (id: "pu" | "pbm") =>
+  const scores: Record<SubId, number> = { pu: avg("pu"), pbm: avg("pbm"), pk: avg("pk"), pm: avg("pm") };
+  const strongest = (Object.keys(scores) as SubId[]).reduce((a, b) =>
+    scores[a] >= scores[b] ? a : b,
+  );
+  const bestSub = (id: SubId) =>
     [...weakness].filter((w) => subOf(w.submateri) === id).sort((a, b) => b.percent - a.percent)[0]
       ?.submateri;
   const interestLabel = (id: string) =>
@@ -264,7 +268,7 @@ function recommend(weakness: WeaknessItem[], interests: string[], source: "ai" |
     }
   }
 
-  const subtestName = (id: "pu" | "pbm") => SUBTESTS.find((s) => s.id === id)!.name;
+  const subtestName = (id: string) => SUBTESTS.find((s) => s.id === id)?.name ?? id;
   return {
     source,
     recommendations: picked.map(({ c, m, meta, score }) => {
