@@ -1,0 +1,51 @@
+// Satu tempat untuk nama aplikasi dan konfigurasi.
+export const APP_NAME = "Lumina";
+
+export const ROUTES = {
+  login: "/masuk",
+  register: "/daftar",
+  // Dipakai jika /api/auth/me tidak mengembalikan rute progres.
+  continueDefault: "/peta",
+  // Tujuan tombol "Pelajari lebih lanjut" di hero dan bagian penutup landing page.
+  learnMore: "#fitur",
+} as const;
+
+export const API = {
+  /**
+   * true: memakai server tiruan di browser (untuk demo, data di sessionStorage).
+   * false: memanggil backend Express di /api dengan cookie session.
+   */
+  useMock: true,
+  /** Kosongkan jika Vite memakai proxy /api ke Express (PRD bagian 3). */
+  baseUrl: import.meta.env.VITE_API_BASE ?? "",
+  /** Batas waktu menunggu X-Ray sebelum memakai pembahasan statis (FR-10.3). */
+  xrayTimeoutMs: 10_000,
+  /** Batas waktu menunggu rekomendasi kampus dari AI. */
+  recommendTimeoutMs: 12_000,
+} as const;
+
+/** Pengaturan server tiruan. Tidak berpengaruh jika API.useMock = false. */
+export const MOCK = {
+  latencyMs: 450,
+  xrayLatencyMs: 1400,
+  /** Ubah ke true untuk mencoba tampilan cadangan X-Ray saat LLM gagal. */
+  xrayFails: false,
+  recommendLatencyMs: 1800,
+  /** Ubah ke true untuk mencoba rekomendasi cadangan saat LLM gagal. */
+  recommendFails: false,
+} as const;
+
+export const DEMO_ACCOUNTS = [
+  {
+    email: "demo@lumina.id",
+    password: "lumina123",
+    label: "Mulai dari awal",
+    description: "Pilih kampus, tes diagnostik, lalu belajar dari bab pertama.",
+  },
+  {
+    email: "tamat@lumina.id",
+    password: "lumina123",
+    label: "Hampir tamat",
+    description: "Tinggal satu Review di bab terakhir sebelum layar ending.",
+  },
+] as const;

@@ -1,0 +1,128 @@
+import { Outlet, ScrollRestoration, createBrowserRouter } from "react-router";
+import { LandingPage } from "./landing/LandingPage";
+import { ProtectedRoute } from "./app/auth/ProtectedRoute";
+import { AppLayout } from "./app/layouts/AppLayout";
+import { ShellLayout } from "./app/layouts/ShellLayout";
+import { CampusScreen } from "./app/screens/CampusScreen";
+import { ChapterScreen } from "./app/screens/ChapterScreen";
+import { DiagnosticScreen } from "./app/screens/DiagnosticScreen";
+import { EndingScreen, NotFoundScreen } from "./app/screens/EndingScreen";
+import { LearnScreen } from "./app/screens/LearnScreen";
+import { LoginScreen } from "./app/screens/LoginScreen";
+import { RegisterScreen } from "./app/screens/RegisterScreen";
+import { MapScreen } from "./app/screens/MapScreen";
+import { RecommendScreen } from "./app/screens/RecommendScreen";
+import { StageScreen } from "./app/screens/StageScreen";
+import { WeaknessScreen } from "./app/screens/WeaknessScreen";
+
+function Root() {
+  return (
+    <>
+      <Outlet />
+      <ScrollRestoration />
+    </>
+  );
+}
+
+const ready = ["campus", "diagnostic"] as const;
+const tested = ["campusDecision", "diagnostic"] as const;
+
+// "/" adalah landing page (src/landing); rute lain adalah aplikasi (src/app).
+// Semua rute aplikasi selain "/masuk" dan "/daftar" dilindungi (PRD Frontend bagian 5).
+export const router = createBrowserRouter(
+  [
+    {
+      Component: Root,
+      children: [
+        { path: "/", Component: LandingPage },
+        {
+          Component: AppLayout,
+          children: [
+            { path: "masuk", Component: LoginScreen },
+            { path: "daftar", Component: RegisterScreen },
+            {
+              path: "kampus",
+              element: (
+                <ProtectedRoute>
+                  <CampusScreen />
+                </ProtectedRoute>
+              ),
+            },
+            {
+              path: "diagnostik",
+              element: (
+                <ProtectedRoute requires={["campusDecision"]}>
+                  <DiagnosticScreen />
+                </ProtectedRoute>
+              ),
+            },
+            {
+              // Layar dengan sidebar
+              element: (
+                <ProtectedRoute requires={[...tested]}>
+                  <ShellLayout />
+                </ProtectedRoute>
+              ),
+              children: [
+                { path: "kelemahan", Component: WeaknessScreen },
+                // S13 Jalur B: rekomendasi kampus dari AI setelah diagnostik.
+                { path: "rekomendasi", Component: RecommendScreen },
+                {
+                  path: "peta",
+                  element: (
+                    <ProtectedRoute requires={[...ready]}>
+                      <MapScreen />
+                    </ProtectedRoute>
+                  ),
+                },
+                {
+                  path: "bab/:id",
+                  element: (
+                    <ProtectedRoute requires={[...ready]}>
+                      <ChapterScreen />
+                    </ProtectedRoute>
+                  ),
+                },
+              ],
+            },
+            // Layar fokus tanpa sidebar
+            {
+              path: "bab/:id/belajar",
+              element: (
+                <ProtectedRoute requires={[...ready]}>
+                  <LearnScreen />
+                </ProtectedRoute>
+              ),
+            },
+            {
+              path: "bab/:id/latsol",
+              element: (
+                <ProtectedRoute requires={[...ready]}>
+                  <StageScreen stage="latsol" />
+                </ProtectedRoute>
+              ),
+            },
+            {
+              path: "bab/:id/review",
+              element: (
+                <ProtectedRoute requires={[...ready]}>
+                  <StageScreen key="review" stage="review" />
+                </ProtectedRoute>
+              ),
+            },
+            {
+              path: "ending",
+              element: (
+                <ProtectedRoute requires={[...ready]}>
+                  <EndingScreen />
+                </ProtectedRoute>
+              ),
+            },
+            { path: "*", Component: NotFoundScreen },
+          ],
+        },
+      ],
+    },
+  ],
+  { basename: import.meta.env.BASE_URL.replace(/\/$/, "") || "/" },
+);

@@ -1,0 +1,10 @@
+{
+  "description": "Helps users define a website’s theme, components, and color palette by asking about their references and preferences before making design decisions.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
