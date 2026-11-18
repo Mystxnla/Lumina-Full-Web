@@ -586,11 +586,11 @@ export function MapScreen() {
   // ── Render Level 1 (peta utama) ──
   return (
     <div
-      className="min-h-svh bg-gradient-to-b from-night-950 via-night-900 to-night-700 text-paper lg:grid lg:grid-cols-[minmax(0,1fr)_380px]"
+      className="min-h-svh bg-gradient-to-b from-night-950 via-night-900 to-night-700 text-paper lg:grid lg:grid-cols-[minmax(0,1fr)_380px] overflow-x-hidden"
       style={{ opacity: fade ? 0 : 1, transition: "opacity 0.22s ease" }}
     >
       {/* Kolom kiri: peta vertikal */}
-      <div className="min-w-0">
+      <div className="min-w-0 overflow-x-hidden">
         {/* Header menempel */}
         {data ? (
           <div className="sticky top-[var(--shell-top,0px)] z-30 border-b border-white/10 bg-night-950/75 px-4 pt-3 pb-3.5 backdrop-blur-md sm:px-6">
@@ -639,11 +639,11 @@ export function MapScreen() {
             {/* Kontainer peta dengan tinggi proporsional */}
             <div
               ref={mapRef}
-              className="relative mx-auto max-w-[640px] overflow-hidden"
+              className="relative mx-auto max-w-[640px]"
               style={{ height }}
             >
               {/* Puncak: kastil kampus impian */}
-              <div className="absolute inset-x-0 top-0 h-[360px]">
+              <div className="absolute inset-x-[-20%] top-0 h-[360px] overflow-hidden">
                 <SkyScene
                   className="absolute inset-0 h-full w-full"
                   castle
@@ -664,9 +664,9 @@ export function MapScreen() {
               {/* Bintang latar */}
               <svg
                 className="pointer-events-none absolute inset-x-0 top-[340px] bottom-0 w-full"
-                style={{ height: height - 340 }}
-                preserveAspectRatio="none"
+                style={{ height: Math.max(height - 340, 0) }}
                 viewBox="0 0 430 1600"
+                preserveAspectRatio="xMidYMid slice"
                 aria-hidden="true"
               >
                 <StarDust width={430} height={1600} count={110} seed={7} />
