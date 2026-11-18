@@ -1,7 +1,6 @@
 // Tipe data yang dipakai bersama oleh layar dan lapisan API.
 // Bentuknya mengikuti kontrak API usulan di PRD Frontend bagian 9.
 
-export type IslandStatus = "locked" | "active" | "done" | "boss" | "coming_soon";
 export type StageStatus = "locked" | "available" | "done";
 export type StageKey = "belajar" | "latsol" | "review";
 export type QuestionStatus = "unanswered" | "correct" | "wrong";
@@ -39,27 +38,87 @@ export type DiagnosticResponse = { questions: Question[] };
 export type WeaknessItem = { submateri: string; subtest: string; percent: number };
 export type WeaknessResponse = { items: WeaknessItem[] };
 
-export type MapIsland = {
+export type MapChapter = {
   id: string;
   title: string;
-  subtest: string;
-  status: IslandStatus;
-  stars?: number;
-  /** Posisi horizontal ditulis manual di data (PRD FR-5.7). */
-  position: "left" | "center" | "right";
-  chapterId?: string;
+  subtestId: string;
+  subtestName: string;
+  submateri: string[];
+  status: "available" | "done";
+  stars: number;
+  xp: number;
+  xpMax: number;
+};
+
+export type MapSubtestGroup = {
+  id: string;
+  name: string;
+  short: string;
+  /** false berarti subtes belum punya isi (tampil "segera hadir"). */
+  implemented: boolean;
+  chapters: MapChapter[];
+  done: number;
+  total: number;
 };
 
 export type MapResponse = {
-  subtestName: string;
-  islands: MapIsland[];
-  islandsDone: number;
-  islandsTotal: number;
+  /** 7 subtes SNBT berurutan; yang belum diisi berisi chapters kosong. */
+  groups: MapSubtestGroup[];
+  chaptersDone: number;
+  chaptersTotal: number;
   campusXp: number;
   campusXpTarget: number;
   campusName: string;
   majorName: string;
   allDone: boolean;
+};
+
+export type SkillLeaf = {
+  id: string;
+  name: string;
+  /** true jika bab pemilik submateri ini lulus Latsol. */
+  mastered: boolean;
+  chapterId: string;
+  chapterTitle: string;
+};
+
+export type SkillBranch = {
+  id: string;
+  name: string;
+  short: string;
+  implemented: boolean;
+  leaves: SkillLeaf[];
+  mastered: number;
+  total: number;
+};
+
+export type SkillTreeResponse = {
+  branches: SkillBranch[];
+  totalMastered: number;
+  totalSkills: number;
+};
+
+export type LogbookEntry = {
+  chapterId: string;
+  title: string;
+  subtestName: string;
+  subtestShort: string;
+  stars: number;
+  /** true jika seluruh tahap (sampai Review) selesai. */
+  done: boolean;
+  belajar: boolean;
+  latsolPassed: boolean;
+  review: boolean;
+  submateri: string[];
+  xp: number;
+  xpMax: number;
+};
+
+export type LogbookResponse = {
+  /** Bab yang pernah dikerjakan (minimal satu tahap). */
+  entries: LogbookEntry[];
+  totalDone: number;
+  totalChapters: number;
 };
 
 export type MaterialCard = { submateri: string; rule: string; example: string; trap: string };

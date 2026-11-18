@@ -10,9 +10,15 @@ import {
 } from "../data/content";
 import type {
   ChapterDetail,
-  MapIsland,
+  LogbookEntry,
+  LogbookResponse,
+  MapChapter,
+  MapSubtestGroup,
   MeResponse,
   Question,
+  SkillBranch,
+  SkillLeaf,
+  SkillTreeResponse,
   StageKey,
   StageStatus,
   User,
@@ -184,10 +190,6 @@ function computeWeakness(answers: Answers): WeaknessItem[] {
 
 const chapterDone = (c: ChapterProgress) => c.review;
 
-function activeChapterId(p: Progress) {
-  return CHAPTERS.find((c) => !chapterDone(p.chapters[c.id]))?.id ?? null;
-}
-
 function campusXp(p: Progress) {
   return Object.values(p.chapters).reduce((sum, c) => sum + c.xp, 0);
 }
@@ -200,11 +202,10 @@ function stageStatuses(c: ChapterProgress): { key: StageKey; status: StageStatus
   ];
 }
 
-function chapterAccess(p: Progress, id: string) {
+function chapterAccess(id: string) {
   const chapter = findChapter(id);
   if (!chapter) throw new ApiError(404, "Bab tidak ditemukan.");
-  const done = chapterDone(p.chapters[id]);
-  if (!done && activeChapterId(p) !== id) throw new ApiError(403, "Bab ini masih terkunci.");
+  // Bab boleh dikerjakan dalam urutan bebas; kunci antartahap tetap dijalankan di stageStatuses.
   return chapter;
 }
 
@@ -213,6 +214,14 @@ function starsFor(percent: number) {
   if (percent >= 80) return 2;
   if (percent >= PASS_PERCENT) return 1;
   return 0;
+}
+
+/** Singkatan nama subtes dari nama panjang, melewatkan kata penghubung. */
+const SHORT_STOP = new Set(["dan", "atau", "di", "ke", "dari", "yang", "untuk", "pada", "dalam"]);
+function shortOf(name: string) {
+  const words = name.split(/\s+/).filter((w) => w && !SHORT_STOP.has(w.toLowerCase()));
+  const s = words.map((w) => w[0] ?? "").join("").toUpperCase().slice(0, 4);
+  return s || "?";
 }
 
 /**
@@ -406,59 +415,52 @@ export const mockApi: LuminaApi = {
     await wait(MOCK.latencyMs);
     const db = load();
     const { progress } = requireSession(db);
-    const active = activeChapterId(progress);
-    const islands: MapIsland[] = [];
-    // Posisi kiri/tengah/kanan ditulis manual, dari bawah ke atas.
-    const positions: MapIsland["position"][] = [
-      "center",
-      "left",
-      "right",
-      "center",
-      "left",
-      "right",
-      "center",
-    ];
-    let pos = 0;
-    for (const subtest of SUBTESTS) {
-      for (const c of CHAPTERS.filter((ch) => ch.subtestId === subtest.id)) {
+    const campus = CAMPUSES.find((c) => c.id === progress.campusId);
+
+    const groups: MapSubtestGroup[] = SUBTESTS.map((sub) => {
+      const chs = CHAPTERS.filter((c) => c.subtestId === sub.id);
+      const chapters: MapChapter[] = chs.map((c) => {
         const cp = progress.chapters[c.id];
-        islands.push({
+        const done = chapterDone(cp);
+        return {
           id: c.id,
-          chapterId: c.id,
           title: c.title,
-          subtest: subtest.name,
-          status: chapterDone(cp) ? "done" : c.id === active ? "active" : "locked",
-          stars: chapterDone(cp) ? cp.latsolStars : undefined,
-          position: positions[pos++ % positions.length],
-        });
-      }
-      islands.push({
-        id: `boss-${subtest.id}`,
-        title: `Boss ${subtest.short}`,
-        subtest: subtest.name,
-        status: "boss",
-        position: "center",
+          subtestId: sub.id,
+          subtestName: sub.name,
+          submateri: c.submateri,
+          status: done ? ("done" as const) : ("available" as const),
+          stars: cp.latsolStars,
+          xp: cp.xp,
+          xpMax: CHAPTER_XP,
+        };
       });
-      pos = 1;
-    }
+      return {
+        id: sub.id,
+        name: sub.name,
+        short: sub.short,
+        implemented: true,
+        chapters,
+        done: chapters.filter((c) => c.status === "done").length,
+        total: chapters.length,
+      };
+    });
     COMING_SOON.forEach((name, i) => {
-      islands.push({
+      groups.push({
         id: `soon-${i}`,
-        title: name,
-        subtest: name,
-        status: "coming_soon",
-        position: (["left", "right"] as const)[i % 2],
+        name,
+        short: shortOf(name),
+        implemented: false,
+        chapters: [],
+        done: 0,
+        total: 0,
       });
     });
 
     const doneCount = CHAPTERS.filter((c) => chapterDone(progress.chapters[c.id])).length;
-    const activeChapter = active ? findChapter(active) : CHAPTERS[CHAPTERS.length - 1];
-    const campus = CAMPUSES.find((c) => c.id === progress.campusId);
     return {
-      subtestName: SUBTESTS.find((s) => s.id === activeChapter?.subtestId)?.name ?? "",
-      islands,
-      islandsDone: doneCount,
-      islandsTotal: CHAPTERS.length,
+      groups,
+      chaptersDone: doneCount,
+      chaptersTotal: CHAPTERS.length,
       campusXp: campusXp(progress),
       campusXpTarget: CHAPTERS.length * CHAPTER_XP,
       campusName: campus?.name ?? "",
@@ -467,10 +469,85 @@ export const mockApi: LuminaApi = {
     };
   },
 
+  async getSkillTree() {
+    await wait(MOCK.latencyMs);
+    const { progress } = requireSession(load());
+    const branches: SkillBranch[] = SUBTESTS.map((sub) => {
+      const chs = CHAPTERS.filter((c) => c.subtestId === sub.id);
+      const leaves: SkillLeaf[] = chs.flatMap((c) =>
+        c.submateri.map((s) => ({
+          id: `${c.id}:${s}`,
+          name: s,
+          mastered: progress.chapters[c.id].latsolPassed,
+          chapterId: c.id,
+          chapterTitle: c.title,
+        })),
+      );
+      return {
+        id: sub.id,
+        name: sub.name,
+        short: sub.short,
+        implemented: true,
+        leaves,
+        mastered: leaves.filter((l) => l.mastered).length,
+        total: leaves.length,
+      };
+    });
+    COMING_SOON.forEach((name, i) => {
+      branches.push({
+        id: `soon-${i}`,
+        name,
+        short: shortOf(name),
+        implemented: false,
+        leaves: [],
+        mastered: 0,
+        total: 0,
+      });
+    });
+    const allLeaves = branches.flatMap((b) => b.leaves);
+    return {
+      branches,
+      totalMastered: allLeaves.filter((l) => l.mastered).length,
+      totalSkills: allLeaves.length,
+    };
+  },
+
+  async getLogbook() {
+    await wait(MOCK.latencyMs);
+    const { progress } = requireSession(load());
+    const entries: LogbookEntry[] = CHAPTERS.filter((c) => {
+      const cp = progress.chapters[c.id];
+      return cp.belajar || cp.latsolPassed || cp.review;
+    }).map((c) => {
+      const cp = progress.chapters[c.id];
+      const sub = SUBTESTS.find((s) => s.id === c.subtestId)!;
+      return {
+        chapterId: c.id,
+        title: c.title,
+        subtestName: sub.name,
+        subtestShort: sub.short,
+        stars: cp.latsolStars,
+        done: chapterDone(cp),
+        belajar: cp.belajar,
+        latsolPassed: cp.latsolPassed,
+        review: cp.review,
+        submateri: c.submateri,
+        xp: cp.xp,
+        xpMax: CHAPTER_XP,
+      };
+    });
+    const doneCount = CHAPTERS.filter((c) => chapterDone(progress.chapters[c.id])).length;
+    return {
+      entries,
+      totalDone: doneCount,
+      totalChapters: CHAPTERS.length,
+    };
+  },
+
   async getChapter(id) {
     await wait(MOCK.latencyMs);
     const { progress } = requireSession(load());
-    const chapter = chapterAccess(progress, id);
+    const chapter = chapterAccess(id);
     const cp = progress.chapters[id];
     const detail: ChapterDetail = {
       id,
@@ -489,7 +566,7 @@ export const mockApi: LuminaApi = {
   async getQuestions(id, stage) {
     await wait(MOCK.latencyMs);
     const { progress } = requireSession(load());
-    const chapter = chapterAccess(progress, id);
+    const chapter = chapterAccess(id);
     const status = stageStatuses(progress.chapters[id]).find((s) => s.key === stage)!.status;
     if (status === "locked") throw new ApiError(403, "Tahap ini masih terkunci.");
     let list: ContentQuestion[];
@@ -506,7 +583,7 @@ export const mockApi: LuminaApi = {
     await wait(MOCK.latencyMs * 1.5);
     const db = load();
     const { progress } = requireSession(db);
-    const chapter = chapterAccess(progress, id);
+    const chapter = chapterAccess(id);
     const cp = progress.chapters[id];
     const status = stageStatuses(cp).find((s) => s.key === stage)!.status;
     if (status === "locked") throw new ApiError(403, "Tahap ini masih terkunci.");

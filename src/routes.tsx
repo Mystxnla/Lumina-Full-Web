@@ -11,6 +11,8 @@ import { LearnScreen } from "./app/screens/LearnScreen";
 import { LoginScreen } from "./app/screens/LoginScreen";
 import { RegisterScreen } from "./app/screens/RegisterScreen";
 import { MapScreen } from "./app/screens/MapScreen";
+import { SkillTreeScreen } from "./app/screens/SkillTreeScreen";
+import { LogbookScreen } from "./app/screens/LogbookScreen";
 import { RecommendScreen } from "./app/screens/RecommendScreen";
 import { StageScreen } from "./app/screens/StageScreen";
 import { WeaknessScreen } from "./app/screens/WeaknessScreen";
@@ -72,6 +74,22 @@ export const router = createBrowserRouter(
                   element: (
                     <ProtectedRoute requires={[...ready]}>
                       <MapScreen />
+                    </ProtectedRoute>
+                  ),
+                },
+                {
+                  path: "pohon-skill",
+                  element: (
+                    <ProtectedRoute requires={[...ready]}>
+                      <SkillTreeScreen />
+                    </ProtectedRoute>
+                  ),
+                },
+                {
+                  path: "logbook",
+                  element: (
+                    <ProtectedRoute requires={[...ready]}>
+                      <LogbookScreen />
                     </ProtectedRoute>
                   ),
                 },

@@ -7,8 +7,10 @@ import {
   IconCastle,
   IconChart,
   IconClose,
-  IconIsland,
+  IconCompass,
+  IconLevels,
   IconMenu,
+  IconScroll,
   ProgressBar,
   RoundIconButton,
 } from "@/lumina-ui";
@@ -35,7 +37,9 @@ function IconLogout({ className }: { className?: string }) {
 }
 
 const NAV = [
-  { to: "/peta", label: "Peta perjalanan", Icon: IconIsland },
+  { to: "/peta", label: "Peta perjalanan", Icon: IconCompass },
+  { to: "/pohon-skill", label: "Pohon keahlian", Icon: IconLevels },
+  { to: "/logbook", label: "Logbook", Icon: IconScroll },
   { to: "/kelemahan", label: "Peta kelemahan", Icon: IconChart },
   { to: "/rekomendasi", label: "Rekomendasi kampus", Icon: IconCastle },
 ];
@@ -99,7 +103,7 @@ function SidebarContent({
             dark
           />
           <p className="mt-2 text-xs text-sky-100/70">
-            {summary.data.islandsDone} dari {summary.data.islandsTotal} pulau selesai
+            {summary.data.chaptersDone} dari {summary.data.chaptersTotal} bab selesai
           </p>
         </section>
       )}

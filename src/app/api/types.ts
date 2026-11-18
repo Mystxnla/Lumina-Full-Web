@@ -3,10 +3,12 @@ import type {
   ChapterDetail,
   DiagnosticResponse,
   EndingResponse,
+  LogbookResponse,
   MapResponse,
   MeResponse,
   QuestionsResponse,
   RecommendResponse,
+  SkillTreeResponse,
   StageKey,
   StageSubmitResult,
   WeaknessResponse,
@@ -32,6 +34,8 @@ export type LuminaApi = {
   submitDiagnostic(answers: Answers): Promise<WeaknessResponse>;
   getWeakness(): Promise<WeaknessResponse>;
   getMap(): Promise<MapResponse>;
+  getSkillTree(): Promise<SkillTreeResponse>;
+  getLogbook(): Promise<LogbookResponse>;
   getChapter(id: string): Promise<ChapterDetail>;
   getQuestions(id: string, stage: StageKey): Promise<QuestionsResponse>;
   submitStage(id: string, stage: StageKey, answers: Answers): Promise<StageSubmitResult>;

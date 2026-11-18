@@ -38,6 +38,8 @@ export const httpApi: LuminaApi = {
   // Tambahan di luar tabel PRD: agar layar S4 dan S11 tetap terisi saat halaman di-refresh.
   getWeakness: () => request("GET", "/api/diagnostic/result"),
   getMap: () => request("GET", "/api/map"),
+  getSkillTree: () => request("GET", "/api/skill-tree"),
+  getLogbook: () => request("GET", "/api/logbook"),
   getChapter: (id) => request("GET", `/api/chapters/${id}`),
   getQuestions: (id, stage) => request("GET", `/api/chapters/${id}/questions?stage=${stage}`),
   submitStage: (id, stage, answers) =>
