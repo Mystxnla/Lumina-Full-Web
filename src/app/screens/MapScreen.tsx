@@ -519,21 +519,15 @@ export function MapScreen() {
 
   const [view, setView] = useState<View>({ kind: "map" });
   const [selectedChapter, setSelectedChapter] = useState<MapChapter | null>(null);
-  // Panel samping desktop: subtes yang dipilih
-  const [panelGroup, setPanelGroup] = useState<MapSubtestGroup | null>(null);
 
-  // Animasi transisi masuk/keluar subtes
+  // Animasi fade masuk/keluar subtes
   const [fade, setFade] = useState(false);
   const enterSubtest = (group: MapSubtestGroup) => {
-    if (!isDesktop()) {
-      setFade(true);
-      setTimeout(() => {
-        setView({ kind: "subtest", group });
-        setFade(false);
-      }, 250);
-    } else {
+    setFade(true);
+    setTimeout(() => {
       setView({ kind: "subtest", group });
-    }
+      setFade(false);
+    }, 220);
   };
   const exitSubtest = () => {
     setFade(true);
@@ -543,16 +537,12 @@ export function MapScreen() {
     }, 220);
   };
 
-  // Sinkronkan panel saat data berubah
+  // Sinkronkan view saat data berubah
   useEffect(() => {
     if (!data) return;
     if (view.kind === "subtest") {
       const updated = data.groups.find((g) => g.id === view.group.id);
       if (updated) setView({ kind: "subtest", group: updated });
-    }
-    if (panelGroup) {
-      const updated = data.groups.find((g) => g.id === panelGroup.id);
-      setPanelGroup(updated ?? null);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data]);
@@ -586,10 +576,10 @@ export function MapScreen() {
   // ── Render Level 1 (peta utama) ──
   return (
     <div
-      className="min-h-svh bg-gradient-to-b from-night-950 via-night-900 to-night-700 text-paper lg:grid lg:grid-cols-[minmax(0,1fr)_380px] overflow-x-hidden"
+      className="min-h-svh bg-gradient-to-b from-night-950 via-night-900 to-night-700 text-paper overflow-x-hidden"
       style={{ opacity: fade ? 0 : 1, transition: "opacity 0.22s ease" }}
     >
-      {/* Kolom kiri: peta vertikal */}
+      {/* Kolom peta fullscreen */}
       <div className="min-w-0 overflow-x-hidden">
         {/* Header menempel */}
         {data ? (
@@ -693,13 +683,7 @@ export function MapScreen() {
                       <SubtestIsland
                         group={group}
                         position={pos}
-                        onOpen={(g) => {
-                          if (isDesktop()) {
-                            setPanelGroup(g);
-                          } else {
-                            enterSubtest(g);
-                          }
-                        }}
+                        onOpen={(g) => enterSubtest(g)}
                       />
                     </li>
                   );
@@ -715,47 +699,6 @@ export function MapScreen() {
           </>
         )}
       </div>
-
-      {/* Kolom kanan: panel subtes (desktop) */}
-      <aside className="hidden border-l border-white/10 bg-night-950/50 lg:block">
-        <div className="sticky top-0 flex max-h-svh flex-col gap-5 overflow-y-auto p-6">
-          {data?.allDone && (
-            <div className="rounded-2xl bg-gradient-to-br from-gold-deep to-gold p-5 text-night-950">
-              <p className="font-display text-xl">Bar kampus penuh!</p>
-              <p className="mt-1 text-sm">Semua bab selesai. Saatnya melihat layar akhir.</p>
-              <Button size="sm" className="mt-3" onClick={() => navigate("/ending")}>
-                Lihat layar akhir
-              </Button>
-            </div>
-          )}
-
-          {panelGroup ? (
-            <SubtestPanel
-              group={panelGroup}
-              onEnter={() => enterSubtest(panelGroup)}
-            />
-          ) : (
-            data && (
-              <div className="text-center text-sky-100/60">
-                <svg
-                  className="mx-auto mb-3 opacity-40"
-                  viewBox="0 0 24 24"
-                  width="32"
-                  height="32"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.5}
-                  aria-hidden="true"
-                >
-                  <path d="M3 12h18c-1.5 4-5 7.5-9 9-4-1.5-7.5-5-9-9Z" />
-                  <path d="M12 12V6M12 6c-2-2.5-4.5-2-6-1M12 6c2-2.5 4.5-2 6-1" />
-                </svg>
-                <p className="text-sm">Klik pulau untuk melihat detail subtes.</p>
-              </div>
-            )
-          )}
-        </div>
-      </aside>
 
       {/* Dialog bab (mobile, dari panel) */}
       <ChapterDialog

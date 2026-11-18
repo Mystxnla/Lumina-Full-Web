@@ -145,7 +145,7 @@ function SidebarContent({
   );
 }
 
-/** Layout utama aplikasi: sidebar kiri tetap di desktop, top bar dan laci menu di HP. */
+/** Layout utama aplikasi: top bar + hamburger di semua ukuran layar. */
 export function ShellLayout() {
   const [drawer, setDrawer] = useState(false);
   const [askLogout, setAskLogout] = useState(false);
@@ -157,13 +157,8 @@ export function ShellLayout() {
 
   return (
     <div className="min-h-svh bg-paper">
-      {/* Sidebar desktop */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-72 overflow-y-auto bg-gradient-to-b from-night-950 to-night-800 lg:block">
-        <SidebarContent onLogout={() => setAskLogout(true)} />
-      </aside>
-
-      {/* Top bar HP dan tablet */}
-      <header className="sticky top-0 z-40 flex h-[60px] items-center justify-between bg-night-950 px-4 lg:hidden">
+      {/* Top bar — berlaku di semua ukuran layar */}
+      <header className="sticky top-0 z-40 flex h-[60px] items-center justify-between bg-night-950 px-4">
         <Link to="/" className="flex items-center gap-2 font-display text-xl text-paper">
           <FourStar size={16} className="text-gold" /> {APP_NAME}
         </Link>
@@ -177,8 +172,10 @@ export function ShellLayout() {
           {drawer ? <IconClose className="size-5" /> : <IconMenu className="size-5" />}
         </RoundIconButton>
       </header>
+
+      {/* Laci menu hamburger */}
       {drawer && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+        <div className="fixed inset-0 z-50">
           <button
             type="button"
             aria-label="Tutup menu"
@@ -197,8 +194,8 @@ export function ShellLayout() {
         </div>
       )}
 
-      {/* --shell-top: tinggi top bar agar header layar menempel di bawahnya */}
-      <main className="[--shell-top:60px] lg:pl-72 lg:[--shell-top:0px]">
+      {/* --shell-top selalu 60px (tinggi top bar) */}
+      <main className="[--shell-top:60px]">
         <Outlet />
       </main>
 
