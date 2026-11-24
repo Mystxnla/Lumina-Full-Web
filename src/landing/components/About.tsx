@@ -50,7 +50,7 @@ export function About() {
               <p className="text-xs font-bold tracking-[0.32em] text-gold uppercase">Visi</p>
               <PlaceholderTag dark />
             </div>
-            <p className="glow-text mt-4 max-w-3xl font-display text-2xl leading-snug text-paper sm:text-[2.2rem]">
+            <p className="glow-text mt-4 max-w-3xl font-display text-2xl leading-snug text-paper sm:text-[2.6rem]">
               Menjadi teman belajar UTBK yang membuat setiap siswa berani mencoba, paham letak
               salahnya, dan yakin melangkah ke kampus tujuannya.
             </p>

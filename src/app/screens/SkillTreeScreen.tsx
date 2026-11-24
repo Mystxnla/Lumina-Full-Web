@@ -1,100 +1,78 @@
 import { useNavigate } from "react-router";
-import { FourStar, IconLock, ProgressBar } from "@/lumina-ui";
+import { FourStar, IconCheck, IconLock, ProgressBar } from "@/lumina-ui";
 import { api } from "../api";
 import { ScreenError, ScreenLoading } from "../components/ScreenState";
+import { SubtestSticker } from "../components/StorybookWidgets";
 import { useApi } from "../hooks";
 import type { SkillBranch } from "../types";
 
-/** Header malam menempel dengan bar "skill dikuasai". */
-function NightHeader({
-  eyebrow,
-  title,
-  label,
-  done,
-  total,
-}: {
-  eyebrow: string;
-  title: string;
-  label: string;
-  done: number;
-  total: number;
-}) {
-  return (
-    <header className="sticky top-[var(--shell-top,0px)] z-30 border-b border-white/10 bg-night-950/75 px-4 py-3 backdrop-blur-md sm:px-6">
-      <p className="text-[11px] font-bold tracking-[0.2em] text-gold uppercase">{eyebrow}</p>
-      <h1 className="truncate text-xl leading-tight text-paper">{title}</h1>
-      <ProgressBar className="mt-3" label={label} value={done} max={total} tone="gold" dark />
-    </header>
-  );
-}
-
-function BranchCard({ branch }: { branch: SkillBranch }) {
+function BranchSection({ branch }: { branch: SkillBranch }) {
   const navigate = useNavigate();
-  if (!branch.implemented) {
-    return (
-      <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-night-900/40 p-5">
-        <div className="flex items-center gap-3">
-          <span className="grid size-9 place-items-center rounded-full bg-night-950/70 font-display text-xs text-paper/50 ring-1 ring-white/15">
-            {branch.short}
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="truncate font-display text-base text-paper/70">{branch.name}</p>
-            <p className="text-[11px] font-bold text-sky-100/45">Subtes mendatang</p>
-          </div>
-          <IconLock className="size-4 text-paper/40" />
-        </div>
-      </section>
-    );
-  }
+  const pct = branch.total ? Math.round((branch.mastered / branch.total) * 100) : 0;
+  const complete = branch.total > 0 && branch.mastered === branch.total;
+
   return (
-    <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-night-900/60 to-night-800/30 p-5">
-      <div className="flex items-center gap-3">
-        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-night-950/70 font-display text-xs text-gold ring-1 ring-gold/40">
-          {branch.short}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-display text-base text-paper">{branch.name}</p>
-          <p className="text-[11px] font-bold text-sky-100/65">
-            {branch.mastered}/{branch.total} skill dikuasai
-          </p>
+    <section
+      aria-labelledby={`branch-${branch.id}`}
+      className="px-box-dark bg-[#141b3d] p-5"
+    >
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3.5">
+          <SubtestSticker short={branch.short} size="sm" />
+          <div className="min-w-0">
+            <h2 id={`branch-${branch.id}`} className="truncate text-lg leading-tight text-paper">
+              {branch.name}
+            </h2>
+            <p className="text-xs text-sky-100/75">
+              {branch.mastered} dari {branch.total} submateri dikuasai
+            </p>
+          </div>
         </div>
-        <span className="text-[11px] font-bold text-gold">
-          {branch.total ? Math.round((branch.mastered / branch.total) * 100) : 0}%
+        <span
+          className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold tabular-nums ${
+            complete ? "bg-teal-600 text-white" : "bg-white/10 text-[#ffd780]"
+          }`}
+        >
+          {pct}%
         </span>
       </div>
-      <ul className="mt-4 grid grid-cols-2 gap-2.5">
+
+      <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
         {branch.leaves.map((leaf) => (
           <li key={leaf.id}>
             <button
               type="button"
               onClick={() => navigate(`/bab/${leaf.chapterId}`)}
-              className={`group flex w-full items-center gap-2.5 rounded-2xl px-3 py-2.5 text-left ring-1 transition ${
+              className={`group flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-left ring-1 transition-colors ${
                 leaf.mastered
-                  ? "bg-gold/15 ring-gold/40 hover:bg-gold/25"
+                  ? "bg-[#ffd780]/12 ring-[#ffd780]/35 hover:bg-[#ffd780]/18"
                   : "bg-white/5 ring-white/10 hover:bg-white/10"
               }`}
-              aria-label={`${leaf.name}, ${leaf.mastered ? "dikuasai" : "belum dikuasai"}`}
+              aria-label={`${leaf.name} (${leaf.chapterTitle}), ${leaf.mastered ? "dikuasai" : "belum dikuasai"}`}
             >
               <span
-                className={`relative grid size-8 shrink-0 place-items-center rounded-full ${
+                className={`grid size-8 shrink-0 place-items-center rounded-full ${
                   leaf.mastered
-                    ? "bg-gradient-to-br from-gold-soft to-gold text-night-950 shadow-[0_0_12px_rgba(255,215,128,0.5)]"
-                    : "bg-night-950/60 text-sky-100/50 ring-1 ring-white/15"
+                    ? "bg-[#f5b841] text-[#141b3d]"
+                    : "bg-[#111834] text-sky-100/60 ring-1 ring-white/15"
                 }`}
               >
                 {leaf.mastered ? (
-                  <FourStar size={12} className="anim-twinkle" />
+                  <IconCheck className="size-4" />
                 ) : (
-                  <span className="size-2 rounded-full bg-current opacity-50" />
+                  <FourStar size={11} className="text-[#ffd780]/70" />
                 )}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-bold text-paper">{leaf.name}</span>
-                <span
-                  className={`block text-[10px] font-bold ${leaf.mastered ? "text-gold" : "text-sky-100/50"}`}
-                >
-                  {leaf.mastered ? "Dikuasai" : "Belum"}
-                </span>
+                <span className="block truncate text-xs text-sky-100/70">{leaf.chapterTitle}</span>
+              </span>
+              <span
+                className={`shrink-0 text-xs font-bold ${
+                  leaf.mastered ? "text-[#ffd780]" : "text-[#7ccbf7] group-hover:text-paper"
+                }`}
+              >
+                {leaf.mastered ? "Dikuasai" : "Pelajari →"}
               </span>
             </button>
           </li>
@@ -104,39 +82,72 @@ function BranchCard({ branch }: { branch: SkillBranch }) {
   );
 }
 
-/** Pohon keahlian: submateri yang menyala saat Latsol lulus. */
+/** Pohon keahlian bergaya 16-bit JRPG Pixel Art. */
 export function SkillTreeScreen() {
   const { data, error, loading, reload } = useApi(() => api.getSkillTree());
+  const active = data?.branches.filter((b) => b.implemented) ?? [];
+  const soon = data?.branches.filter((b) => !b.implemented) ?? [];
+
   return (
-    <div className="min-h-svh bg-gradient-to-b from-night-950 via-night-900 to-night-700 text-paper">
-      {data ? (
-        <NightHeader
-          eyebrow="Pohon keahlian"
-          title="Skill yang dikuasai"
-          label="Skill dikuasai"
-          done={data.totalMastered}
-          total={data.totalSkills}
-        />
-      ) : (
-        <div className="h-[60px]" />
-      )}
+    <div className="pixel-sky-bg min-h-[calc(100svh-var(--shell-top,0px))] text-paper">
+      <header className="border-b-2 border-[#f5b841]/40 bg-[#0e142d]">
+        <div className="mx-auto flex max-w-[1380px] flex-col gap-4 px-4 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-6">
+          <div>
+            <h1 className="text-2xl leading-tight text-[#ffd780] sm:text-3xl">Pohon keahlian</h1>
+            <p className="mt-1 text-sm text-sky-100/80">
+              Submateri menyala otomatis saat kamu lulus Latsol di bab terkait.
+            </p>
+          </div>
+          {data && (
+            <div className="px-box-dark w-full bg-[#141b3d] p-3 sm:w-72">
+              <ProgressBar
+                label="Submateri dikuasai"
+                value={data.totalMastered}
+                max={data.totalSkills}
+                tone="gold"
+                dark
+              />
+            </div>
+          )}
+        </div>
+      </header>
+
       {loading && <ScreenLoading label="Memuat pohon keahlian" dark />}
       {error && (
         <div className="px-4 py-10">
           <ScreenError message={error} onRetry={reload} dark />
         </div>
       )}
+
       {data && (
-        <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6">
-          <p className="mb-5 flex items-center gap-2 text-sm text-sky-100/75">
-            <FourStar size={11} className="text-gold" />
-            Tiap submateri menyala saat kamu lulus Latsol. Klik untuk membuka babnya.
-          </p>
-          <div className="grid gap-5 lg:grid-cols-2">
-            {data.branches.map((b) => (
-              <BranchCard key={b.id} branch={b} />
+        <div className="mx-auto w-full max-w-[1380px] space-y-8 px-4 py-6 sm:px-6 lg:py-10">
+          <div className="grid gap-6 lg:grid-cols-2">
+            {active.map((b) => (
+              <BranchSection key={b.id} branch={b} />
             ))}
           </div>
+
+          {soon.length > 0 && (
+            <section
+              aria-labelledby="soon-branches"
+              className="border-2 border-dashed border-[#f5b841]/35 bg-[#141b3d]/60 px-5 py-4"
+            >
+              <h2 id="soon-branches" className="text-base text-[#ffd780]/90">
+                Subtes mendatang
+              </h2>
+              <ul className="mt-3 flex flex-wrap gap-2.5">
+                {soon.map((b) => (
+                  <li
+                    key={b.id}
+                    className="inline-flex items-center gap-2 border border-white/20 bg-[#111834] px-3 py-1.5 text-xs text-sky-100/75"
+                  >
+                    <IconLock className="size-3.5 text-paper/50" />
+                    <span>{b.name}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
       )}
     </div>

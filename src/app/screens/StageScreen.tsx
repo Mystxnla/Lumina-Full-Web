@@ -35,7 +35,7 @@ export function StageScreen({ stage }: { stage: "latsol" | "review" }) {
     try {
       setResult(await api.submitStage(id, stage, answers));
     } catch (e) {
-      setSendError(e instanceof Error ? e.message : "Gagal menyimpan hasil.");
+      setSendError(e instanceof Error ? e.message : "Koneksi bermasalah — jawaban belum tersimpan, coba lagi.");
     } finally {
       setSending(false);
     }
@@ -46,15 +46,15 @@ export function StageScreen({ stage }: { stage: "latsol" | "review" }) {
   let title = "";
   let message = "";
   if (result?.stage === "latsol") {
-    title = result.passed ? "Lulus Latsol!" : "Belum lulus";
+    title = result.passed ? "Lulus Latsol" : "Belum lulus";
     message = result.passed
       ? "Review sekarang terbuka."
-      : "Butuh minimal 70% untuk lulus. Coba lagi, ya.";
+      : "Butuh minimal 70% untuk lulus. Coba lagi.";
   } else if (result) {
-    title = "Bab tamat!";
+    title = "Bab selesai";
     message = result.allDone
       ? "Semua bab selesai. Bar kampusmu penuh."
-      : "Pulau berikutnya sudah terbuka di peta.";
+      : "Bab berikutnya siap dikerjakan di peta.";
   }
 
   return (

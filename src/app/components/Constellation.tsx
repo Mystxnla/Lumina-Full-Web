@@ -86,7 +86,7 @@ function ChapterNode({
       <span className="mt-2 line-clamp-2 text-[12px] font-bold leading-tight text-paper drop-shadow">
         {chapter.title}
       </span>
-      <span className={`text-[10px] font-bold ${done ? "text-gold" : "text-sky-100/70"}`}>
+      <span className={`text-[0.6875rem] font-bold ${done ? "text-gold" : "text-sky-100/70"}`}>
         {done ? "Selesai" : "Bisa dikerjakan"}
       </span>
     </button>

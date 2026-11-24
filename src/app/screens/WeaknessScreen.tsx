@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router";
-import { Button, FourStar } from "@/lumina-ui";
+import { Button } from "@/lumina-ui";
 import { api } from "../api";
 import { AppHeader } from "../components/AppHeader";
 import { ScreenError, ScreenLoading } from "../components/ScreenState";
@@ -23,10 +23,8 @@ export function WeaknessScreen() {
       {data && (
         <Container size="lg" className="grid gap-6 py-6 lg:grid-cols-[340px_1fr] lg:gap-8 lg:py-10">
           <aside className="lg:sticky lg:top-8 lg:self-start">
-            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-night-900 to-night-700 p-6 text-paper">
-              <FourStar size={70} className="absolute -top-3 -right-3 text-gold/25" />
-              <p className="text-xs font-bold tracking-[0.2em] text-gold uppercase">Ringkasan</p>
-              <p className="mt-1 font-display text-3xl leading-tight">
+            <div className="rounded-2xl bg-night-900 p-6 text-paper ring-1 ring-white/10">
+              <p className="font-display text-2xl leading-tight sm:text-3xl">
                 {weak > 0
                   ? `${weak} submateri perlu diperkuat`
                   : "Semua submateri sudah cukup kuat"}

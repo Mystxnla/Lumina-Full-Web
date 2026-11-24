@@ -42,19 +42,22 @@ export function Button({
   onClick,
 }: ButtonProps) {
   const base =
-    "group inline-flex items-center whitespace-nowrap rounded-full font-display transition duration-200 hover:shadow-[0_0_0_2px_rgba(255,255,255,0.9),0_0_22px_rgba(255,255,255,0.55)] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:shadow-none";
+    "group inline-flex items-center whitespace-nowrap rounded-full font-display transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100";
   const sizing =
     icon === "none"
       ? size === "sm"
-        ? "h-11 px-5 text-[15px]"
+        ? "h-11 px-5 text-sm"
         : "h-14 px-8 text-lg"
       : size === "sm"
-        ? "h-11 gap-2.5 pl-1.5 pr-5 text-[15px]"
+        ? "h-11 gap-2.5 pl-1.5 pr-5 text-sm"
         : "h-14 gap-3 pl-2 pr-7 text-lg";
   const tone = {
-    primary: "bg-paper-2 text-slate shadow-[0_8px_24px_-10px_rgba(8,17,58,0.6)]",
-    "ghost-light": "bg-white/10 text-paper ring-1 ring-paper/50 backdrop-blur-sm",
-    "ghost-dark": "bg-white/60 text-slate ring-1 ring-slate/25",
+    primary:
+      "bg-paper-2 text-slate shadow-[0_6px_18px_-10px_rgba(8,17,58,0.55)] ring-1 ring-paper-line hover:bg-paper hover:ring-gold-deep/60",
+    "ghost-light":
+      "bg-white/10 text-paper ring-1 ring-white/25 hover:bg-white/15 hover:ring-white/40",
+    "ghost-dark":
+      "bg-white/70 text-slate ring-1 ring-paper-line hover:bg-paper hover:ring-slate/40",
   }[variant];
   const dot = size === "sm" ? "size-8" : "size-10";
   const dotBg =
@@ -122,10 +125,10 @@ export function RoundIconButton({
   tone?: "light" | "dark";
   className?: string;
 }) {
-  const cls = `grid size-11 shrink-0 place-items-center rounded-full transition disabled:opacity-35 ${
+  const cls = `grid size-11 shrink-0 place-items-center rounded-full transition-[background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] disabled:opacity-35 ${
     tone === "light"
-      ? "bg-paper-2 text-slate hover:shadow-[0_0_0_2px_#fff,0_0_16px_rgba(255,255,255,0.6)]"
-      : "bg-white/10 text-paper ring-1 ring-paper/40 hover:bg-white/20"
+      ? "bg-paper-2 text-slate ring-1 ring-paper-line hover:bg-paper hover:ring-slate/35"
+      : "bg-white/10 text-paper ring-1 ring-white/20 hover:bg-white/15 hover:ring-white/35"
   } ${className}`;
   if (href) {
     return (
@@ -293,7 +296,7 @@ export function Ticker({ items, tone = "slate" }: { items: string[]; tone?: "sla
             {row.map((item, i) => (
               <span
                 key={`${dup}-${i}`}
-                className="flex items-center gap-7 pr-7 font-display text-[15px] tracking-[0.18em] uppercase"
+                className="flex items-center gap-7 pr-7 font-display text-sm tracking-[0.18em] uppercase"
               >
                 {item}
                 <FourStar size={12} className="text-gold-deep" />

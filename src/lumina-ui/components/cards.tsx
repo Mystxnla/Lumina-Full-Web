@@ -54,7 +54,7 @@ export function ItemCard({
         {Icon && (
           <span className="absolute inset-0 grid place-items-center" aria-hidden="true">
             <span className="absolute size-24 rounded-full bg-white/20 blur-xl" />
-            <Icon className="relative size-14 text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.25)]" />
+            <Icon className="relative size-14 text-white drop-shadow-[0_2px_6px_rgba(8,17,58,0.3)]" />
           </span>
         )}
         <FourStar size={14} className="absolute bottom-5 left-6 text-white/80" />

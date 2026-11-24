@@ -1,62 +1,34 @@
 import { StartButton } from "./CtaButton";
-import {
-  CloudBand,
-  SkyScene,
-  IconArrowUp,
-  Button,
-  RoundIconButton,
-  type CloudLayer,
-} from "@/lumina-ui";
+import { IconArrowUp, Button, RoundIconButton } from "@/lumina-ui";
 import { APP_NAME, ROUTES } from "@/config";
 import { Logo, NAV_LINKS } from "./Navbar";
 import { loginHref, registerHref, useSession } from "@/landing/session";
-
-// Awan menggantung dari bagian FAQ; lapisan terakhir sama dengan latar FAQ (sky-100).
-const fromFaq: CloudLayer[] = [
-  { color: "#9cc4f2", rim: "#d6e6fb", base: 110, minR: 70, maxR: 150, curls: 0.5, seed: 151 },
-  { color: "#c6dcf8", rim: "#ffffff", base: 160, minR: 80, maxR: 160, curls: 0.5, seed: 163 },
-  { color: "#e3eefb", base: 205, minR: 90, maxR: 170, seed: 173 },
-];
-
-// Awan bawah yang menyatu dengan warna footer (night-950).
-const toFooter: CloudLayer[] = [
-  {
-    color: "#3a5cc4",
-    rim: "#86a6f2",
-    shade: "#3253b8",
-    base: 110,
-    minR: 70,
-    maxR: 150,
-    curls: 0.6,
-    seed: 181,
-  },
-  { color: "#1f3790", rim: "#4e72d6", base: 165, minR: 80, maxR: 160, curls: 0.5, seed: 191 },
-  { color: "#08113a", rim: "#25409e", base: 212, minR: 90, maxR: 170, curls: 0.3, seed: 199 },
-];
 
 export function ClosingCta() {
   return (
     <section
       aria-labelledby="penutup-title"
-      className="relative isolate overflow-hidden bg-night-900"
+      className="relative isolate overflow-hidden bg-[#111834]"
     >
-      <SkyScene
-        className="absolute inset-0 -z-10 h-full w-full"
-        castle
-        star={{ x: 1240, y: 420, size: 115 }}
-      />
-      <CloudBand layers={fromFaq} flip />
+      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden" aria-hidden="true">
+        <img
+          src="/images/pixel-banner.jpg"
+          alt=""
+          className="pixel-art h-full w-full object-cover object-center opacity-80"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#111834]/85 via-[#111834]/50 to-[#0e142d]" />
+      </div>
 
-      <div className="relative mx-auto max-w-4xl px-5 pt-6 pb-24 text-center sm:pb-32">
+      <div className="relative mx-auto max-w-4xl px-5 py-24 text-center sm:py-32">
         <p className="font-display text-sm tracking-[0.35em] text-gold uppercase">Dreamward</p>
         <h2
           id="penutup-title"
-          className="glow-text mt-5 text-5xl leading-[1.05] text-paper sm:text-7xl lg:text-[5.5rem]"
+          className="glow-text mt-5 text-5xl leading-[1.05] text-paper sm:text-7xl lg:text-[4.6rem]"
         >
           Sampai ketemu di <span className="text-gold">kampus impian</span>
         </h2>
         <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-sky-100/90">
-          Pilih kampus tujuanmu, kerjakan tes diagnostik, dan taklukkan pulau pertamamu bersama{" "}
+          Pilih kampus tujuanmu, kerjakan tes diagnostik, dan taklukkan wilayah pertamamu bersama{" "}
           {APP_NAME}.
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-4">
@@ -66,7 +38,6 @@ export function ClosingCta() {
           </Button>
         </div>
       </div>
-      <CloudBand layers={toFooter} className="mt-40 sm:mt-56" />
     </section>
   );
 }
@@ -74,7 +45,7 @@ export function ClosingCta() {
 export function Footer() {
   const session = useSession();
   return (
-    <footer className="bg-night-950 px-5 pt-16 pb-8 text-sky-100/80">
+    <footer className="border-t border-white/10 bg-[#0e142d] px-5 pt-16 pb-8 text-sky-100/80">
       <div className="mx-auto max-w-[1200px]">
         <div className="grid gap-10 md:grid-cols-[1.6fr_1fr]">
           <div>

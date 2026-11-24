@@ -1,25 +1,19 @@
 import { IconCheck } from "@/lumina-ui";
 import type { Campus } from "../types";
+import { campusLogoOf } from "./PixelSprites";
 
-const EMBLEM = [
-  "from-night-700 to-sky-500",
-  "from-teal-800 to-teal-400",
-  "from-gold-deep to-gold",
-  "from-night-800 to-teal-600",
-];
-
-/** Kartu kampus yang bisa dipilih (FR-2.1). */
+/** Kartu kampus yang bisa dipilih (FR-2.1), menampilkan logo asli tiap PTN (tanpa pixelate). */
 export function CampusCard({
   campus,
-  index,
   selected,
   onSelect,
 }: {
   campus: Campus;
-  index: number;
+  index?: number;
   selected: boolean;
   onSelect: () => void;
 }) {
+  const logoSrc = campusLogoOf(campus.id);
   return (
     <button
       type="button"
@@ -29,14 +23,23 @@ export function CampusCard({
       className={`flex w-full items-center gap-3.5 rounded-2xl px-3.5 py-3 text-left transition ${selected ? "bg-gold-soft/70 ring-2 ring-gold-deep" : "bg-white/70 ring-1 ring-paper-line hover:ring-slate/40"}`}
     >
       <span
-        className={`grid size-12 shrink-0 place-items-center rounded-xl bg-gradient-to-br font-display text-[13px] text-paper shadow ${EMBLEM[index % EMBLEM.length]}`}
+        className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-white p-1.5 shadow-sm ring-1 ring-paper-line"
         aria-hidden="true"
       >
-        {campus.short}
+        {logoSrc ? (
+          <img
+            src={logoSrc}
+            alt=""
+            className="h-full w-full object-contain"
+            loading="lazy"
+          />
+        ) : (
+          <span className="font-display text-xs text-slate">{campus.short}</span>
+        )}
       </span>
       <span className="min-w-0 flex-1">
         <span className="block font-display leading-tight text-slate">{campus.name}</span>
-        <span className="block text-xs text-slate-mute">
+        <span className="mt-0.5 block text-xs text-slate-mute">
           {campus.city} · {campus.majors.length} jurusan
         </span>
       </span>

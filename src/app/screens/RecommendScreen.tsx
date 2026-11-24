@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { API } from "@/config";
-import { Badge, Button, Dialog, FourStar, IconCheck } from "@/lumina-ui";
+import { Badge, Button, Dialog, IconCheck } from "@/lumina-ui";
 import { api } from "../api";
 import { useAuth } from "../auth/AuthProvider";
 import { AppHeader } from "../components/AppHeader";
@@ -44,7 +44,7 @@ export function RecommendScreen() {
     } catch (e) {
       setState({
         kind: "error",
-        message: e instanceof Error ? e.message : "Rekomendasi gagal dimuat.",
+        message: e instanceof Error ? e.message : "Koneksi bermasalah — rekomendasi tidak bisa dimuat.",
       });
     }
   };
@@ -58,7 +58,7 @@ export function RecommendScreen() {
       setUser(res.user, res.nextRoute);
       navigate("/peta", { replace: true });
     } catch (e) {
-      setSaveError(e instanceof Error ? e.message : "Gagal menyimpan pilihan.");
+      setSaveError(e instanceof Error ? e.message : "Koneksi bermasalah — coba lagi dalam beberapa saat.");
       setSaving(false);
     }
   };
@@ -129,9 +129,8 @@ export function RecommendScreen() {
           </h2>
 
           {state.kind === "idle" && (
-            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-night-900 to-night-700 p-8 text-paper">
-              <FourStar size={90} className="absolute -top-4 -right-4 text-gold/20" />
-              <Badge>Didukung AI</Badge>
+            <div className="rounded-2xl bg-night-900 p-8 text-paper ring-1 ring-white/10">
+              <Badge>Analisis AI</Badge>
               <p className="mt-4 max-w-lg font-display text-3xl leading-tight">
                 Belum tahu mau ke kampus mana? Biar AI membantu mencarikan yang cocok.
               </p>
@@ -144,9 +143,8 @@ export function RecommendScreen() {
 
           {state.kind === "loading" && (
             <div role="status" className="space-y-3">
-              <p className="flex items-center gap-2 font-display text-slate">
-                <FourStar size={14} className="anim-twinkle text-gold-deep" /> AI sedang mencocokkan
-                hasil diagnostikmu...
+              <p className="font-display text-slate">
+                Mencocokkan hasil diagnostikmu dengan kampus...
               </p>
               {[0, 1, 2].map((i) => (
                 <div

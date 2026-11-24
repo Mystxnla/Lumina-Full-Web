@@ -1,18 +1,14 @@
 import {
   AnswerOption,
-  Castle,
   FourStar,
-  GoldStar,
   IconChart,
+  IconCheck,
   IconIsland,
-  IslandArt,
+  IconLock,
   ProgressBar,
-  StageRow,
-  StarDust,
-  StarRating,
   XRayCard,
-  type IslandTone,
 } from "@/lumina-ui";
+import { PixelCastleSprite, PixelLandmarkSprite } from "@/app/components/PixelSprites";
 
 /*
   Cuplikan statis tampilan desktop aplikasi untuk landing page.
@@ -63,98 +59,153 @@ function MiniSidebar({ active }: { active: "peta" | "kelemahan" }) {
   );
 }
 
-const islands: {
-  title: string;
-  tone: IslandTone;
-  x: number;
-  y: number;
-  stars?: number;
-  label: string;
-}[] = [
-  { title: "Penalaran Deduktif", tone: "done", x: 50, y: 640, stars: 3, label: "" },
-  { title: "Penalaran Induktif", tone: "done", x: 26, y: 500, stars: 2, label: "" },
-  { title: "Penalaran Kuantitatif", tone: "active", x: 72, y: 360, label: "Kamu di sini" },
-  { title: "Boss PU", tone: "boss", x: 46, y: 225, label: "Boss" },
+const SHOT_REGIONS = [
+  { short: "PU", name: "Penalaran Umum", progress: "3/3 bab", x: 15, y: 45, status: "done" as const },
+  { short: "PBM", name: "Pemahaman Bacaan", progress: "2/2 bab", x: 38, y: 49, status: "done" as const },
+  { short: "PK", name: "Pengetahuan Kuantitatif", progress: "2/2 bab", x: 62, y: 49, status: "done" as const },
+  { short: "PM", name: "Penalaran Matematika", progress: "1/2 bab", x: 85, y: 45, status: "active" as const, priority: true },
+  { short: "PPU", name: "Pemahaman Umum", progress: "Segera hadir", x: 26, y: 78, status: "locked" as const },
+  { short: "LBI", name: "Literasi B. Indonesia", progress: "Segera hadir", x: 50, y: 80, status: "locked" as const },
+  { short: "LBE", name: "Literasi B. Inggris", progress: "Segera hadir", x: 74, y: 78, status: "locked" as const },
 ];
 
-function MiniMapArea() {
-  return (
-    <div className="relative h-full flex-1 overflow-hidden bg-gradient-to-b from-night-950 via-night-900 to-night-700">
-      <svg className="absolute inset-0 h-full w-full" viewBox="0 0 700 800" aria-hidden="true">
-        <StarDust width={700} height={800} count={90} seed={3} />
-        <GoldStar x={570} y={190} size={55} />
-        <Castle x={150} y={250} scale={0.55} color="#3f63c4" />
-        <path
-          d="M350 640 C 350 580, 182 560, 182 500 C 182 440, 504 420, 504 360 C 504 300, 322 285, 322 225"
-          fill="none"
-          stroke="var(--color-gold)"
-          strokeWidth="3.5"
-          strokeDasharray="10 10"
-        />
-      </svg>
-      <header className="absolute inset-x-0 top-0 border-b border-white/10 bg-night-950/75 px-6 py-3 text-paper">
-        <p className="text-[11px] font-bold tracking-[0.2em] text-gold uppercase">
-          Peta perjalanan · 2/5 pulau
-        </p>
-        <p className="font-display text-xl">Penalaran Umum</p>
-        <ProgressBar
-          className="mt-2"
-          label="Bar kampus (XP)"
-          value={170}
-          max={450}
-          tone="gold"
-          dark
-        />
-      </header>
-      {islands.map((isl) => (
-        <div
-          key={isl.title}
-          className="absolute w-[132px] -translate-x-1/2 -translate-y-[38%] text-center"
-          style={{ left: `${isl.x}%`, top: isl.y }}
-        >
-          {isl.tone === "active" && (
-            <span className="absolute -top-8 left-1/2 -translate-x-1/2 rounded-full bg-paper px-3 py-1 text-xs font-bold whitespace-nowrap text-slate shadow-lg">
-              Kamu di sini
-            </span>
-          )}
-          <IslandArt
-            tone={isl.tone}
-            className="mx-auto w-28 drop-shadow-[0_14px_16px_rgba(8,17,58,0.45)]"
-          />
-          <p className="text-[13px] leading-tight font-bold text-paper">{isl.title}</p>
-          {isl.stars ? (
-            <StarRating value={isl.stars} size="sm" />
-          ) : (
-            <p className="text-[11px] font-bold text-gold">{isl.label}</p>
-          )}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-/** Peta perjalanan desktop: sidebar, peta, dan panel bab aktif. */
+/** Peta Wilayah Bebas 7 subtes bergaya Modern Indie Hybrid (16-bit Pixel Art). */
 export function MapShot() {
   return (
-    <div className="flex h-full w-full">
-      <MiniSidebar active="peta" />
-      <MiniMapArea />
-      <aside className="flex h-full w-[330px] shrink-0 flex-col gap-4 border-l border-white/10 bg-night-950 p-6 text-paper">
-        <p className="text-xs font-bold tracking-[0.2em] text-sky-100/70 uppercase">Bab aktif</p>
-        <div>
-          <p className="text-[11px] font-bold tracking-[0.2em] text-gold uppercase">
-            Penalaran Umum
-          </p>
-          <p className="mt-1 font-display text-3xl leading-tight">Penalaran Kuantitatif</p>
-          <StarRating value={0} className="mt-2" />
-          <ProgressBar className="mt-3" label="XP bab ini" value={20} max={90} tone="gold" dark />
+    <div className="pixel-sky-bg flex h-full w-full flex-col text-paper">
+      {/* Top bar aplikasi */}
+      <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/10 bg-[#0e142d] px-6">
+        <div className="flex items-center gap-3">
+          <FourStar size={16} className="text-[#ffd780]" />
+          <span className="font-display text-xl text-paper">Lumina</span>
+          <span className="rounded-full bg-white/5 px-3 py-1 text-xs text-sky-100/80 ring-1 ring-white/10">
+            Institut Teknologi Bandung · <strong className="text-[#ffd780]">740/810 XP</strong>
+          </span>
         </div>
-        <div className="space-y-2 rounded-2xl bg-paper p-3">
-          <StageRow name="Belajar" detail="Kartu materi dan pemanasan" xp="+20 XP" done />
-          <StageRow name="Latsol" detail="Kuis, skor, dan bintang" xp="+40 XP" current />
-          <StageRow name="Review" detail="Ulang soal salah" xp="+30 XP" />
+        <div className="flex items-center gap-1.5 text-xs font-display">
+          <span className="rounded-full bg-paper-2 px-3.5 py-1.5 text-slate">Peta</span>
+          <span className="px-3 py-1.5 text-paper/75">Skill</span>
+          <span className="px-3 py-1.5 text-paper/75">Logbook</span>
+          <span className="px-3 py-1.5 text-paper/75">Kelemahan</span>
         </div>
-      </aside>
+      </div>
+
+      {/* Strip header ilustrasi pixel art */}
+      <div className="relative flex items-center justify-between overflow-hidden border-b border-white/10 px-8 py-4">
+        <img
+          src="/images/pixel-banner.jpg"
+          alt=""
+          className="pixel-art absolute inset-0 h-full w-full object-cover object-right opacity-85"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#111834]/95 via-[#111834]/75 to-[#111834]/20" />
+        <div className="relative flex items-center gap-4">
+          <span className="grid size-12 place-items-center rounded-xl bg-[#141b3d] font-display text-sm text-[#ffd780] ring-1 ring-[#ffd780]/40">
+            ITB
+          </span>
+          <div>
+            <p className="font-display text-lg leading-tight text-paper">
+              Institut Teknologi Bandung
+            </p>
+            <p className="text-xs text-sky-100/80">Teknik Informatika · Cendekia · 8/9 bab</p>
+          </div>
+        </div>
+        <div className="relative w-64 rounded-xl bg-[#141b3d]/85 p-3 ring-1 ring-white/15">
+          <ProgressBar label="Bar kampus" value={740} max={810} tone="gold" dark />
+        </div>
+      </div>
+
+      {/* Papan Peta Wilayah Bebas */}
+      <div className="flex-1 p-5">
+        <div className="px-box-paper relative h-full w-full overflow-hidden">
+          <svg
+            viewBox="0 0 1200 540"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 h-full w-full"
+            aria-hidden="true"
+          >
+            <ellipse cx="600" cy="300" rx="500" ry="205" fill="#e8dec9" opacity="0.65" />
+            {SHOT_REGIONS.map((r) => {
+              const sx = (r.x / 100) * 1200;
+              const sy = (r.y / 100) * 540;
+              const hx = 600;
+              const hy = 95;
+              const cx = sx + (hx - sx) * 0.25;
+              const cy = sy - (sy - hy) * 0.65;
+              return (
+                <path
+                  key={r.short}
+                  d={`M ${sx} ${sy} Q ${cx} ${cy}, ${hx} ${hy}`}
+                  fill="none"
+                  stroke={
+                    r.status === "done"
+                      ? "#2b8f96"
+                      : r.status === "active"
+                        ? "#e09348"
+                        : "#cbb992"
+                  }
+                  strokeWidth={r.status === "locked" ? "2.5" : "4"}
+                  strokeDasharray="8 8"
+                  strokeOpacity={r.status === "locked" ? 0.5 : 0.9}
+                />
+              );
+            })}
+          </svg>
+
+          {/* Kastil Kampus Tujuan di tengah atas */}
+          <div
+            className="px-box-dark absolute z-20 flex w-36 flex-col items-center bg-[#141b3d] px-3 py-2 text-center"
+            style={{ left: "50%", top: "17%", transform: "translate(-50%, -50%)" }}
+          >
+            <PixelCastleSprite allDone={false} className="h-12 w-16" />
+            <span className="font-display text-xs text-[#ffd780]">ITB · 91%</span>
+          </div>
+
+          {/* 7 Wilayah Subtes Pixel */}
+          {SHOT_REGIONS.map((r) => (
+            <div
+              key={r.short}
+              className={`absolute z-10 flex w-36 flex-col items-center px-2.5 py-2 text-center ${
+                r.status === "locked"
+                  ? "rounded-2xl border border-dashed border-[#c5b38c] bg-[#f1eadc]/90 opacity-85"
+                  : r.priority
+                    ? "px-card-paper ring-2 ring-[#f5b841]"
+                    : "px-card-paper"
+              }`}
+              style={{ left: `${r.x}%`, top: `${r.y}%`, transform: "translate(-50%, -50%)" }}
+            >
+              {r.priority && (
+                <span className="absolute -top-5 rounded-full bg-[#141b3d] px-2 py-0.5 text-[10px] font-bold text-[#ffd780]">
+                  Prioritas diagnostik
+                </span>
+              )}
+              {r.status === "done" && (
+                <span className="absolute -top-2 -right-2 grid size-5 place-items-center rounded-full bg-teal-600 text-white ring-2 ring-[#faf7f0]">
+                  <IconCheck className="size-3" />
+                </span>
+              )}
+              {r.status === "locked" && (
+                <span className="absolute -top-2 -right-2 grid size-5 place-items-center rounded-full bg-[#9c9484] text-white ring-2 ring-[#faf7f0]">
+                  <IconLock className="size-2.5" />
+                </span>
+              )}
+              <PixelLandmarkSprite short={r.short} status={r.status} className="h-11 w-14" />
+              <span className="mt-0.5 font-display text-xs text-slate">{r.short}</span>
+              <span className="truncate text-[10px] text-slate-mute">{r.name}</span>
+              <span
+                className={`mt-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
+                  r.status === "done"
+                    ? "bg-teal-100 text-teal-800"
+                    : r.status === "active"
+                      ? "bg-gold-soft text-[#8a5320]"
+                      : "bg-paper-2 text-slate-mute"
+                }`}
+              >
+                {r.progress}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

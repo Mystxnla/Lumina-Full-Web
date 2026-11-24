@@ -6,6 +6,7 @@ import { api } from "../api";
 import { useAuth } from "../auth/AuthProvider";
 import { AppHeader } from "../components/AppHeader";
 import { CampusCard } from "../components/CampusCard";
+import { Hint } from "../components/Hint";
 import { ScreenError, ScreenLoading } from "../components/ScreenState";
 import { useApi } from "../hooks";
 import { ActionBar, AppScreen, Container } from "../layouts/AppLayout";
@@ -32,7 +33,7 @@ export function CampusScreen() {
       setUser(res.user, res.nextRoute);
       navigate("/diagnostik", { replace: true });
     } catch (e) {
-      setSaveError(e instanceof Error ? e.message : "Gagal menyimpan pilihan.");
+      setSaveError(e instanceof Error ? e.message : "Koneksi bermasalah — coba lagi dalam beberapa saat.");
       setSaving(false);
     }
   };
@@ -46,7 +47,7 @@ export function CampusScreen() {
       setUser(res.user, res.nextRoute);
       navigate(res.user.diagnosticDone ? "/peta" : "/diagnostik", { replace: true });
     } catch (e) {
-      setSaveError(e instanceof Error ? e.message : "Gagal menyimpan pilihan.");
+      setSaveError(e instanceof Error ? e.message : "Koneksi bermasalah — coba lagi dalam beberapa saat.");
       setSaving(false);
     }
   };
@@ -113,6 +114,9 @@ export function CampusScreen() {
             <p className="flex flex-wrap items-center gap-2 text-slate-mute">
               Kampus ini jadi puncak peta perjalananmu. <PlaceholderTag />
             </p>
+            <Hint hintKey="campus-purpose" className="mt-3">
+              Kampus yang kamu pilih menjadi <strong>tujuan akhir</strong> di peta perjalanan. Semua bab yang kamu pelajari mengisi bar kampus menuju tujuan ini.
+            </Hint>
             <div
               role="radiogroup"
               aria-label="Daftar kampus"

@@ -1,131 +1,159 @@
 import { useNavigate } from "react-router";
-import { Badge, Button, IconScroll, ProgressBar, StarRating } from "@/lumina-ui";
+import { IconCheck, IconScroll, ProgressBar, StarRating } from "@/lumina-ui";
 import { api } from "../api";
 import { ScreenError, ScreenLoading } from "../components/ScreenState";
+import { SubtestSticker } from "../components/StorybookWidgets";
 import { useApi } from "../hooks";
 import type { LogbookEntry } from "../types";
 
-function NightHeader({
-  eyebrow,
-  title,
-  label,
-  done,
-  total,
-}: {
-  eyebrow: string;
-  title: string;
-  label: string;
-  done: number;
-  total: number;
-}) {
+function StagePill({ label, done }: { label: string; done: boolean }) {
   return (
-    <header className="sticky top-[var(--shell-top,0px)] z-30 border-b border-white/10 bg-night-950/75 px-4 py-3 backdrop-blur-md sm:px-6">
-      <p className="text-[11px] font-bold tracking-[0.2em] text-gold uppercase">{eyebrow}</p>
-      <h1 className="truncate text-xl leading-tight text-paper">{title}</h1>
-      <ProgressBar className="mt-3" label={label} value={done} max={total} tone="gold" dark />
-    </header>
-  );
-}
-
-function StatusBadge({ done }: { done: boolean }) {
-  return done ? (
-    <span className="rounded-full bg-teal-600 px-2.5 py-1 text-[11px] font-bold text-white">
-      Selesai
-    </span>
-  ) : (
-    <span className="rounded-full bg-gold px-2.5 py-1 text-[11px] font-bold text-night-950">
-      Sedang berjalan
+    <span
+      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${
+        done
+          ? "bg-teal-100 text-teal-800 ring-1 ring-teal-600/30"
+          : "bg-paper-2 text-slate-mute ring-1 ring-paper-line"
+      }`}
+    >
+      {done && <IconCheck className="size-3.5 text-teal-600" />}
+      {label}
     </span>
   );
 }
 
 function EntryCard({ entry }: { entry: LogbookEntry }) {
   const navigate = useNavigate();
+
+  const nextAction = !entry.belajar
+    ? { label: "Lanjut Belajar", to: `/bab/${entry.chapterId}/belajar` }
+    : !entry.latsolPassed
+      ? { label: "Lanjut Latsol", to: `/bab/${entry.chapterId}/latsol` }
+      : !entry.review
+        ? { label: "Lanjut Review", to: `/bab/${entry.chapterId}/review` }
+        : { label: "Buka bab", to: `/bab/${entry.chapterId}` };
+
   return (
-    <article className="overflow-hidden rounded-2xl bg-paper p-5 text-slate shadow-[0_18px_40px_-28px_rgba(8,17,58,0.55)] ring-1 ring-paper-line">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[11px] font-bold tracking-[0.2em] text-gold-deep uppercase">
-            {entry.subtestName}
-          </p>
-          <h3 className="mt-0.5 font-display text-lg leading-tight text-slate">{entry.title}</h3>
+    <article className="px-box-paper p-5 text-slate">
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-3">
+            <SubtestSticker short={entry.subtestShort} size="sm" />
+            <h2 className="font-display text-lg leading-tight text-slate">{entry.title}</h2>
+            <span className="text-xs text-slate-mute">· {entry.subtestName}</span>
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <StagePill label="1. Belajar" done={entry.belajar} />
+            <StagePill label="2. Latsol" done={entry.latsolPassed} />
+            <StagePill label="3. Review" done={entry.review} />
+          </div>
+
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {entry.submateri.map((s) => (
+              <span
+                key={s}
+                className="border border-[#c9a45a] bg-gold-soft px-2 py-0.5 text-xs font-bold text-[#8a5320]"
+              >
+                {s}
+              </span>
+            ))}
+          </div>
         </div>
-        <StatusBadge done={entry.done} />
-      </div>
 
-      <div className="mt-3 flex flex-wrap gap-1.5">
-        {entry.submateri.map((s) => (
-          <Badge key={s} tone="gold">
-            {s}
-          </Badge>
-        ))}
-      </div>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t-2 border-[#d8c9a3] pt-3 lg:flex-col lg:items-end lg:border-t-0 lg:pt-0">
+          <div className="flex items-center gap-3">
+            <StarRating value={entry.stars} size="sm" />
+            <span className="border-2 border-[#141b3d] bg-[#ffd780] px-2.5 py-1 text-xs font-bold text-[#141b3d] tabular-nums">
+              {entry.xp}/{entry.xpMax} XP
+            </span>
+          </div>
 
-      <div className="mt-4 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-slate-mute">Bintang Latsol</span>
-          <StarRating value={entry.stars} size="sm" />
+          <div className="flex items-center gap-2">
+            {!entry.done && (
+              <button
+                type="button"
+                className="px-btn-sky inline-flex h-10 items-center px-3.5 font-display text-xs"
+                onClick={() => navigate(`/bab/${entry.chapterId}`)}
+              >
+                Detail
+              </button>
+            )}
+            <button
+              type="button"
+              className={`${
+                entry.done ? "px-btn-teal" : "px-btn-gold"
+              } inline-flex h-10 items-center px-4 font-display text-xs`}
+              onClick={() => navigate(nextAction.to)}
+            >
+              {nextAction.label} →
+            </button>
+          </div>
         </div>
-        <span className="rounded-md bg-gold-soft px-2 py-1 text-[11px] font-bold text-gold-deep">
-          {entry.xp}/{entry.xpMax} XP
-        </span>
       </div>
-
-      <ProgressBar className="mt-3" label="XP bab" value={entry.xp} max={entry.xpMax} tone="gold" />
-
-      <Button
-        size="sm"
-        icon="none"
-        variant={entry.done ? "ghost-dark" : "primary"}
-        className="mt-4 w-full justify-center"
-        onClick={() => navigate(`/bab/${entry.chapterId}`)}
-      >
-        {entry.done ? "Kerjakan ulang" : "Lanjutkan"}
-      </Button>
     </article>
   );
 }
 
-/** Logbook: bab yang pernah dikerjakan, bisa dibuka ulang untuk review. */
+/** Logbook bergaya 16-bit JRPG Pixel Art. */
 export function LogbookScreen() {
   const { data, error, loading, reload } = useApi(() => api.getLogbook());
   const navigate = useNavigate();
+
   return (
-    <div className="min-h-svh bg-gradient-to-b from-night-950 via-night-900 to-night-700 text-paper">
-      {data ? (
-        <NightHeader
-          eyebrow="Logbook"
-          title="Bab yang pernah dikerjakan"
-          label="Bab selesai"
-          done={data.totalDone}
-          total={data.totalChapters}
-        />
-      ) : (
-        <div className="h-[60px]" />
-      )}
+    <div className="pixel-sky-bg min-h-[calc(100svh-var(--shell-top,0px))] text-paper">
+      <header className="border-b-2 border-[#f5b841]/40 bg-[#0e142d]">
+        <div className="mx-auto flex max-w-[1380px] flex-col gap-4 px-4 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-6">
+          <div>
+            <h1 className="text-2xl leading-tight text-[#ffd780] sm:text-3xl">
+              Logbook perjalanan
+            </h1>
+            <p className="mt-1 text-sm text-sky-100/80">
+              Riwayat bab yang sedang atau sudah kamu kerjakan.
+            </p>
+          </div>
+          {data && (
+            <div className="px-box-dark w-full bg-[#141b3d] p-3 sm:w-72">
+              <ProgressBar
+                label="Bab tuntas"
+                value={data.totalDone}
+                max={data.totalChapters}
+                tone="gold"
+                dark
+              />
+            </div>
+          )}
+        </div>
+      </header>
+
       {loading && <ScreenLoading label="Memuat logbook" dark />}
       {error && (
         <div className="px-4 py-10">
           <ScreenError message={error} onRetry={reload} dark />
         </div>
       )}
+
       {data && (
-        <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
+        <div className="mx-auto w-full max-w-[1380px] px-4 py-6 sm:px-6 lg:py-10">
           {data.entries.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-white/15 bg-white/5 p-8 text-center">
-              <span className="mx-auto grid size-12 place-items-center rounded-full bg-night-950/60 text-gold">
+            <div className="px-box-dark mx-auto max-w-lg bg-[#141b3d] p-8 text-center">
+              <span className="mx-auto grid size-12 place-items-center border-2 border-[#f5b841] bg-[#111834] text-[#ffd780]">
                 <IconScroll className="size-5" />
               </span>
-              <p className="mt-3 font-display text-lg text-paper">Belum ada catatan</p>
-              <p className="mt-1 text-sm text-sky-100/70">
-                Bab yang kamu kerjakan akan tercatat di sini untuk diulang kapan saja.
+              <p className="mt-3 font-display text-lg text-paper">Belum ada catatan perjalanan</p>
+              <p className="mt-1 text-sm text-sky-100/75">
+                Mulai bab pertamamu di peta wilayah, dan progres tiap tahapnya akan tercatat di
+                sini.
               </p>
-              <Button size="sm" className="mt-4" onClick={() => navigate("/peta")}>
-                Buka peta perjalanan
-              </Button>
+              <button
+                type="button"
+                className="px-btn-gold mt-5 inline-flex h-11 items-center px-5 font-display text-sm"
+                onClick={() => navigate("/peta")}
+              >
+                Buka peta perjalanan →
+              </button>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-5">
               {data.entries.map((e) => (
                 <EntryCard key={e.chapterId} entry={e} />
               ))}

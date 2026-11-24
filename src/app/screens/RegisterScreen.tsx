@@ -38,7 +38,7 @@ export function RegisterScreen() {
       const route = await register(name, email, password);
       navigate(route, { replace: true });
     } catch (err) {
-      const message = err instanceof Error ? err.message : "Gagal mendaftar.";
+      const message = err instanceof Error ? err.message : "Koneksi bermasalah — coba daftar lagi.";
       // 409: email sudah dipakai, tampilkan di kolom email.
       setErrors(
         err instanceof ApiError && err.status === 409 ? { email: message } : { form: message },

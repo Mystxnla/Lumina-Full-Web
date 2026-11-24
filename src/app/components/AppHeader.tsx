@@ -18,7 +18,7 @@ function IconBack({ className }: { className?: string }) {
   );
 }
 
-/** Header layar kertas: tombol kembali, judul, dan slot di kanan. Menempel di atas. */
+/** Header layar kertas: tombol kembali, judul utama, konteks di bawah/samping, dan slot di kanan. */
 export function AppHeader({
   title,
   subtitle,
@@ -48,13 +48,11 @@ export function AppHeader({
               <IconBack className="size-5" />
             </RoundIconButton>
           )}
-          <div className="min-w-0 flex-1">
-            {subtitle && (
-              <p className="truncate text-[11px] font-bold tracking-[0.2em] text-gold-deep uppercase">
-                {subtitle}
-              </p>
-            )}
+          <div className="min-w-0 flex-1 sm:flex sm:items-baseline sm:gap-3">
             <h1 className="truncate text-xl leading-tight text-slate sm:text-2xl">{title}</h1>
+            {subtitle && (
+              <p className="truncate text-xs font-bold text-slate-mute sm:text-sm">{subtitle}</p>
+            )}
           </div>
           {right}
         </div>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AnswerOption, Button, FourStar, ProgressBar, type AnswerState } from "@/lumina-ui";
+import { AnswerOption, Button, ProgressBar, type AnswerState } from "@/lumina-ui";
 import type { Answers } from "../api";
 import type { Question } from "../types";
 import { ActionBar, Container } from "../layouts/AppLayout";
@@ -70,10 +70,8 @@ export function QuizRunner({
           className="mt-5 rounded-2xl bg-white/70 p-5 ring-1 ring-paper-line"
           aria-live="polite"
         >
-          <p className="text-[11px] font-bold tracking-[0.2em] text-gold-deep uppercase">
-            {q.submateri}
-          </p>
-          <h2 className="mt-2 font-display text-lg leading-snug text-slate">{q.prompt}</h2>
+          <h2 className="font-display text-lg leading-snug text-slate">{q.prompt}</h2>
+          <p className="mt-2 text-xs font-bold text-slate-mute">Submateri: {q.submateri}</p>
         </article>
 
         <div className="mt-4 space-y-2.5" role="group" aria-label="Pilihan jawaban">
@@ -95,8 +93,8 @@ export function QuizRunner({
             className={`mt-4 rounded-2xl px-4 py-3 ${isCorrect ? "bg-teal-100 text-teal-800" : "bg-ruby-soft text-ruby"}`}
             role="status"
           >
-            <p className="flex items-center gap-2 font-display">
-              <FourStar size={12} /> {isCorrect ? "Benar!" : "Belum tepat"}
+            <p className="font-display">
+              {isCorrect ? "Jawaban tepat" : "Belum tepat"}
             </p>
             {(mode === "warmup" || isCorrect) && (
               <p className="mt-1 text-sm leading-relaxed text-slate">{q.explanation}</p>

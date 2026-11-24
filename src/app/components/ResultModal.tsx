@@ -72,14 +72,14 @@ export function ResultModal({
             aria-hidden="true"
           />
           <div className="relative">
-            <FourStar size={28} className="mx-auto text-gold-deep anim-twinkle" />
+            <FourStar size={24} className="mx-auto text-gold-deep" />
             <h2 id="hasil-title" className="mt-3 text-2xl text-slate">
               {title}
             </h2>
             {message && <p className="mt-1.5 text-slate-mute">{message}</p>}
 
             {result.stage !== "belajar" && (
-              <p className="mt-4 text-sm font-bold text-slate">
+              <p className="mt-4 text-sm font-bold text-slate tabular-nums">
                 {result.correct} dari {result.total} benar · {result.percent}%
               </p>
             )}
@@ -90,7 +90,7 @@ export function ResultModal({
             )}
 
             <p
-              className="mt-5 font-display text-4xl text-gold-deep"
+              className="mt-5 font-display text-4xl text-gold-deep tabular-nums"
               aria-label={`Bertambah ${result.xpGained} XP`}
             >
               +{xp} XP

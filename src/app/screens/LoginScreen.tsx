@@ -24,7 +24,7 @@ export function LoginScreen() {
       const route = await login(e, p);
       navigate(route, { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal masuk.");
+      setError(err instanceof Error ? err.message : "Email atau kata sandi salah — coba periksa kembali.");
       setBusy(null);
     }
   };
@@ -82,7 +82,7 @@ export function LoginScreen() {
       </p>
 
       <div
-        className="my-7 flex items-center gap-3 text-xs font-bold tracking-[0.2em] text-gold-deep uppercase"
+        className="my-7 flex items-center gap-3 text-xs font-bold text-slate-mute"
         aria-hidden="true"
       >
         <span className="h-px flex-1 bg-paper-line" /> atau{" "}

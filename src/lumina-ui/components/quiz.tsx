@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { FourStar } from "../art/shapes";
 import { IconCheck, IconClose } from "../icons";
 
 export type AnswerState = "idle" | "selected" | "correct" | "wrong";
@@ -70,29 +69,25 @@ export function XRayCard({
 }) {
   return (
     <section className="overflow-hidden rounded-2xl bg-paper shadow-[0_22px_44px_-30px_rgba(8,17,58,0.65)] ring-1 ring-paper-line">
-      <header className="flex items-center justify-between gap-3 bg-gradient-to-r from-night-900 to-night-700 px-5 py-3.5">
+      <header className="flex items-center justify-between gap-3 bg-night-900 px-5 py-3.5">
         <p className="font-display text-paper">X-Ray Kesalahan</p>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-gold ring-1 ring-gold/40">
-          <FourStar size={10} /> Didukung AI
+        <span className="rounded-md bg-white/10 px-2.5 py-1 text-xs font-bold text-gold ring-1 ring-white/15">
+          Analisis AI
         </span>
       </header>
       <div className="space-y-4 p-5">
         <div className="grid grid-cols-2 gap-3 text-sm">
           <div className="rounded-xl bg-ruby-soft px-3 py-2.5">
-            <p className="text-[11px] font-bold tracking-wide text-ruby uppercase">Jawabanmu</p>
+            <p className="text-xs font-bold text-ruby">Jawabanmu</p>
             <p className="mt-0.5 text-slate">{yourAnswer}</p>
           </div>
           <div className="rounded-xl bg-teal-100 px-3 py-2.5">
-            <p className="text-[11px] font-bold tracking-wide text-teal-800 uppercase">
-              Seharusnya
-            </p>
+            <p className="text-xs font-bold text-teal-800">Seharusnya</p>
             <p className="mt-0.5 text-slate">{correctAnswer}</p>
           </div>
         </div>
         <div>
-          <p className="text-xs font-bold tracking-[0.2em] text-gold-deep uppercase">
-            Letak miskonsepsi
-          </p>
+          <p className="text-xs font-bold text-gold-deep">Letak miskonsepsi</p>
           <p className="mt-1 font-display text-lg leading-snug text-slate">{misconception}</p>
         </div>
         <p className="leading-relaxed text-slate-mute">{explanation}</p>

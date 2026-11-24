@@ -32,7 +32,7 @@ export function ProgressBar({
         >
           {label && <span>{label}</span>}
           {showValue && (
-            <span className={dark ? "text-paper" : "text-slate"}>
+            <span className={`tabular-nums ${dark ? "text-paper" : "text-slate"}`}>
               {value} / {max}
             </span>
           )}
@@ -178,7 +178,7 @@ export function IslandNode({
       </span>
       <span className="mt-1.5 text-[11px] leading-tight font-bold text-slate">{title}</span>
       <span
-        className={`text-[10px] font-bold ${status === "active" ? "text-gold-deep" : "text-slate-mute"}`}
+        className={`text-[0.6875rem] font-bold ${status === "active" ? "text-gold-deep" : "text-slate-mute"}`}
       >
         {islandText[status]}
         {status === "done" && ` · ${stars}/3 bintang`}
@@ -212,7 +212,7 @@ export function StageRow({
       </div>
       <div className="flex items-center gap-2">
         {xp && (
-          <span className="rounded-md bg-gold-soft px-1.5 py-1 text-[10px] font-bold whitespace-nowrap text-gold-deep">
+          <span className="rounded-md bg-gold-soft px-1.5 py-1 text-[0.6875rem] font-bold whitespace-nowrap text-gold-deep">
             {xp}
           </span>
         )}

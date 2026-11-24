@@ -52,7 +52,9 @@ export function WeaknessChart({ items }: { items: WeaknessItem[] }) {
                   style={{ width: `${Math.max(it.percent, 4)}%` }}
                 />
               </div>
-              <span className="w-10 text-right text-sm font-bold text-slate">{it.percent}%</span>
+              <span className="w-10 text-right text-sm font-bold text-slate tabular-nums">
+                {it.percent}%
+              </span>
             </div>
           </li>
         );

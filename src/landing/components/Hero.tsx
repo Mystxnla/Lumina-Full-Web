@@ -1,76 +1,163 @@
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { StartButton } from "./CtaButton";
-import {
-  BrowserMockup,
-  CloudBand,
-  ScaledFrame,
-  SkyScene,
-  Button,
-  type CloudLayer,
-} from "@/lumina-ui";
+import { BrowserMockup, ScaledFrame, Button } from "@/lumina-ui";
 import { LatsolShot, MapShot, SHOT_H, SHOT_W, WeaknessShot } from "./AppShots";
 import { ROUTES } from "@/config";
 
-// Lapisan terdepan sama dengan warna bagian berikutnya (night-800).
-const foreground: CloudLayer[] = [
-  {
-    color: "#3a5cc4",
-    rim: "#86a6f2",
-    shade: "#3253b8",
-    base: 110,
-    minR: 70,
-    maxR: 150,
-    curls: 0.6,
-    seed: 41,
-  },
-  {
-    color: "#25409e",
-    rim: "#5d82e2",
-    shade: "#1f3890",
-    base: 165,
-    minR: 80,
-    maxR: 160,
-    curls: 0.6,
-    seed: 53,
-  },
-  { color: "#15296d", rim: "#3654b8", base: 212, minR: 90, maxR: 170, curls: 0.5, seed: 67 },
-];
+const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const;
+
+const HERO_CAMPUSES = [
+  { id: "ui", short: "UI", name: "Universitas Indonesia", city: "Depok", banner: "/images/campus-ui.jpg", logo: "/images/logos/ui.png", pos: "object-[center_30%]" },
+  { id: "itb", short: "ITB", name: "Institut Teknologi Bandung", city: "Bandung", banner: "/images/campus-itb.jpg", logo: "/images/logos/itb.png", pos: "object-center" },
+  { id: "ugm", short: "UGM", name: "Universitas Gadjah Mada", city: "Yogyakarta", banner: "/images/campus-ugm.jpg", logo: "/images/logos/ugm.png", pos: "object-center" },
+  { id: "its", short: "ITS", name: "Institut Teknologi Sepuluh Nopember", city: "Surabaya", banner: "/images/campus-its.jpg", logo: "/images/logos/its.png", pos: "object-center" },
+  { id: "unair", short: "UNAIR", name: "Universitas Airlangga", city: "Surabaya", banner: "/images/campus-unair.jpg", logo: "/images/logos/unair.png", pos: "object-[center_25%]" },
+  { id: "unpad", short: "UNPAD", name: "Universitas Padjadjaran", city: "Sumedang", banner: "/images/campus-unpad.jpg", logo: "/images/logos/unpad.png", pos: "object-center" },
+  { id: "ipb", short: "IPB", name: "IPB University", city: "Bogor", banner: "/images/campus-ipb.jpg", logo: "/images/logos/ipb.png", pos: "object-center" },
+] as const;
 
 export function Hero() {
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % HERO_CAMPUSES.length);
+    }, 4000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const current = HERO_CAMPUSES[activeIndex]!;
+
   return (
     <section
       aria-labelledby="hero-title"
-      className="relative -mt-[68px] overflow-hidden bg-night-900"
+      className="pixel-sky-bg relative -mt-[68px] overflow-hidden bg-[#111834]"
     >
-      <SkyScene className="absolute inset-0 h-full w-full" />
-      {/* Di layar sempit, berkas cahaya melintasi judul; gelapkan sedikit agar tetap terbaca */}
-      <div className="absolute inset-x-0 top-0 h-[720px] bg-gradient-to-b from-night-950/70 via-night-900/40 to-transparent lg:hidden" />
+      {/* Latar langit senja tajam (tidak menarik foto kecil jadi buram) */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <div className="absolute -top-24 right-0 h-[520px] w-[520px] rounded-full bg-[#f08c4b]/15 blur-3xl" />
+        <div className="absolute top-32 -left-24 h-[420px] w-[420px] rounded-full bg-[#2b8f96]/15 blur-3xl" />
+        <div className="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#111834] to-transparent" />
+      </div>
 
-      <div className="relative mx-auto max-w-[1200px] px-5 pt-36 sm:pt-44">
-        <div className="max-w-2xl text-center lg:text-left">
-          <p className="font-display text-sm tracking-[0.35em] text-gold uppercase">
-            Persiapan UTBK
-          </p>
-          <h1
-            id="hero-title"
-            className="glow-text mt-4 text-[2.6rem] leading-[1.08] text-paper sm:text-6xl lg:text-[4.6rem]"
-          >
-            Belajar UTBK serasa <span className="text-gold">naik level</span> menuju kampus impian
-          </h1>
-          <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-sky-100/90 sm:text-lg lg:mx-0">
-            Pilih kampusmu, taklukkan bab demi bab di peta pulau awan, dan biarkan AI menunjukkan di
-            mana letak salahmu.
-          </p>
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-4 lg:justify-start">
-            <StartButton />
-            <Button href={ROUTES.learnMore} variant="ghost-light">
-              Pelajari lebih lanjut
-            </Button>
+      <div className="relative mx-auto max-w-[1200px] px-5 pt-32 sm:pt-40">
+        <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
+          {/* Kolom kiri: Judul & CTA dengan entrance Motion.dev */}
+          <div className="text-center lg:text-left">
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+              className="font-display text-sm tracking-[0.35em] text-gold uppercase"
+            >
+              Persiapan UTBK
+            </motion.p>
+            <motion.h1
+              id="hero-title"
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.08, ease: EASE_OUT_EXPO }}
+              className="glow-text mt-4 text-[2.5rem] leading-[1.08] text-paper sm:text-5xl lg:text-[4.1rem]"
+            >
+              Belajar UTBK serasa <span className="text-gold">naik level</span> menuju kampus impian
+            </motion.h1>
+            <motion.p
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.16, ease: EASE_OUT_EXPO }}
+              className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-sky-100/90 sm:text-lg lg:mx-0"
+            >
+              Pilih kampusmu, taklukkan bab demi bab di peta wilayah 7 subtes, dan biarkan AI
+              menunjukkan di mana letak salahmu.
+            </motion.p>
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.24, ease: EASE_OUT_EXPO }}
+              className="mt-8 flex flex-wrap items-center justify-center gap-4 lg:justify-start"
+            >
+              <StartButton />
+              <Button href={ROUTES.learnMore} variant="ghost-light">
+                Pelajari lebih lanjut
+              </Button>
+            </motion.div>
           </div>
+
+          {/* Kolom kanan: Kartu Showcase Gedung Kampus (transisi otomatis 1 per 1 dengan Motion.dev) */}
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.6, delay: 0.18, ease: EASE_OUT_EXPO }}
+            className="mx-auto w-full max-w-[440px]"
+          >
+            <div className="overflow-hidden rounded-3xl bg-[#141b3d]/90 p-3 shadow-2xl ring-1 ring-white/15 backdrop-blur-md">
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#0e142d]">
+                <AnimatePresence mode="wait">
+                  <motion.img
+                    key={current.id}
+                    src={current.banner}
+                    alt={current.name}
+                    initial={{ opacity: 0, scale: 1.04 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.98 }}
+                    transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
+                    className={`absolute inset-0 h-full w-full object-cover ${current.pos}`}
+                  />
+                </AnimatePresence>
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0e142d]/85 to-transparent" />
+                <span className="absolute top-3 left-3 rounded-full bg-[#111834]/85 px-3 py-1 text-[11px] font-bold text-[#ffd780] ring-1 ring-[#ffd780]/35 backdrop-blur-sm">
+                  Target Kampus · {current.short}
+                </span>
+              </div>
+
+              <div className="mt-3 flex items-center justify-between gap-3 px-1.5 pb-1">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={current.id}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -6 }}
+                    transition={{ duration: 0.25, ease: EASE_OUT_EXPO }}
+                    className="flex min-w-0 items-center gap-3"
+                  >
+                    <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-white p-1.5 shadow-sm">
+                      <img src={current.logo} alt="" className="h-full w-full object-contain" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate font-display text-sm text-[#ffd780]">
+                        {current.name}
+                      </p>
+                      <p className="truncate text-xs text-sky-100/80">{current.city}</p>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+
+                {/* Indikator slide */}
+                <div className="flex shrink-0 items-center gap-1" aria-hidden="true">
+                  {HERO_CAMPUSES.map((c, idx) => (
+                    <span
+                      key={c.id}
+                      className={`h-1.5 rounded-full transition-all duration-300 ${
+                        idx === activeIndex ? "w-4 bg-[#ffd780]" : "w-1.5 bg-white/25"
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </motion.div>
         </div>
       </div>
 
-      {/* Cuplikan aplikasi desktop yang tenggelam di lautan awan */}
-      <div className="relative mx-auto mt-16 max-w-[1240px] px-5 sm:mt-20">
+      {/* Cuplikan aplikasi desktop dengan scroll-reveal Motion.dev */}
+      <motion.div
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.65, ease: EASE_OUT_EXPO }}
+        className="relative mx-auto mt-14 max-w-[1240px] px-5 pb-16 sm:mt-16 sm:pb-24"
+      >
         <div className="relative">
           <BrowserMockup
             url="lumina.app/bab/pu-1/latsol"
@@ -95,11 +182,10 @@ export function Hero() {
           </BrowserMockup>
         </div>
         <p className="sr-only">
-          Contoh tampilan aplikasi Lumina di desktop: peta perjalanan, latsol dengan X-Ray
+          Contoh tampilan aplikasi Lumina di desktop: peta wilayah pixel art, latsol dengan X-Ray
           Kesalahan, dan peta kelemahan.
         </p>
-      </div>
-      <CloudBand layers={foreground} className="relative z-20 -mt-20 sm:-mt-40" />
+      </motion.div>
     </section>
   );
 }

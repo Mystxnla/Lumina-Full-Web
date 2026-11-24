@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { API } from "@/config";
-import { Button, FourStar, XRayCard } from "@/lumina-ui";
+import { Button, XRayCard } from "@/lumina-ui";
 import { api } from "../api";
 import type { Question, XRayResponse } from "../types";
 import { Skeleton } from "./ScreenState";
@@ -85,9 +85,8 @@ export function XRayPanel({
 
         {state.kind === "loading" && (
           <div className="space-y-4 rounded-2xl bg-paper p-5 ring-1 ring-paper-line" role="status">
-            <p className="flex items-center gap-2 font-display text-slate">
-              <FourStar size={14} className="anim-twinkle text-gold-deep" /> AI sedang memeriksa
-              jawabanmu...
+            <p className="font-display text-slate">
+              Memeriksa jawabanmu...
             </p>
             <div className="grid grid-cols-2 gap-3">
               <Skeleton className="h-14" />
@@ -120,15 +119,11 @@ export function XRayPanel({
             <div className="space-y-3 p-5">
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div className="rounded-xl bg-ruby-soft px-3 py-2.5">
-                  <p className="text-[11px] font-bold tracking-wide text-ruby uppercase">
-                    Jawabanmu
-                  </p>
+                  <p className="text-xs font-bold text-ruby">Jawabanmu</p>
                   <p className="mt-0.5">{yourAnswer}</p>
                 </div>
                 <div className="rounded-xl bg-teal-100 px-3 py-2.5">
-                  <p className="text-[11px] font-bold tracking-wide text-teal-800 uppercase">
-                    Seharusnya
-                  </p>
+                  <p className="text-xs font-bold text-teal-800">Seharusnya</p>
                   <p className="mt-0.5">{correct}</p>
                 </div>
               </div>

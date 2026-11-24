@@ -15,6 +15,8 @@ import { SkillTreeScreen } from "./app/screens/SkillTreeScreen";
 import { LogbookScreen } from "./app/screens/LogbookScreen";
 import { RecommendScreen } from "./app/screens/RecommendScreen";
 import { StageScreen } from "./app/screens/StageScreen";
+import { TryoutExamScreen } from "./app/screens/TryoutExamScreen";
+import { TryoutLobbyScreen } from "./app/screens/TryoutLobbyScreen";
 import { WeaknessScreen } from "./app/screens/WeaknessScreen";
 
 function Root() {
@@ -78,6 +80,14 @@ export const router = createBrowserRouter(
                   ),
                 },
                 {
+                  path: "tryout",
+                  element: (
+                    <ProtectedRoute requires={[...ready]}>
+                      <TryoutLobbyScreen />
+                    </ProtectedRoute>
+                  ),
+                },
+                {
                   path: "pohon-skill",
                   element: (
                     <ProtectedRoute requires={[...ready]}>
@@ -125,6 +135,14 @@ export const router = createBrowserRouter(
               element: (
                 <ProtectedRoute requires={[...ready]}>
                   <StageScreen key="review" stage="review" />
+                </ProtectedRoute>
+              ),
+            },
+            {
+              path: "tryout/:packageId",
+              element: (
+                <ProtectedRoute requires={[...ready]}>
+                  <TryoutExamScreen />
                 </ProtectedRoute>
               ),
             },

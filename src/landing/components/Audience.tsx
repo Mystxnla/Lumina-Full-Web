@@ -74,7 +74,7 @@ export function Audience() {
                 aria-hidden="true"
               />
 
-              <h3 className="glow-text max-w-sm text-4xl leading-[1.1] text-paper sm:text-[2.75rem]">
+              <h3 className="glow-text max-w-sm text-4xl leading-[1.1] text-paper sm:text-[2.6rem]">
                 {g.title}
               </h3>
               <ul className="mt-6 max-w-sm space-y-3">

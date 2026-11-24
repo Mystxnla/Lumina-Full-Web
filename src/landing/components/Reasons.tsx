@@ -95,7 +95,7 @@ export function Reasons() {
                 <span className="absolute inset-0 rounded-full bg-gold/25 blur-md" />
                 <FourStar size={22} className="relative text-gold anim-twinkle" />
               </span>
-              <span className="font-display text-[15px] text-paper lg:text-base lg:whitespace-nowrap">
+              <span className="font-display text-sm text-paper lg:text-base lg:whitespace-nowrap">
                 {n.label}
               </span>
             </li>

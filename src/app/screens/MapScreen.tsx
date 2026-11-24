@@ -1,714 +1,516 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import {
-  Badge,
-  Button,
-  Castle,
-  Dialog,
-  FourStar,
-  GoldStar,
+  IconCheck,
+  IconClose,
   IconLock,
-  IslandArt,
-  Notice,
   ProgressBar,
-  StarDust,
   StarRating,
-  SkyScene,
 } from "@/lumina-ui";
 import { api } from "../api";
-import { useAuth } from "../auth/AuthProvider";
-import { ScreenError, ScreenLoading } from "../components/ScreenState";
-import { StageStepper } from "../components/StageStepper";
+import { Hint } from "../components/Hint";
+import { JourneyMapBoard, type SubtestDiagnosticMeta } from "../components/JourneyMapBoard";
+import { campusBannerOf } from "../components/PixelSprites";
+import { ScreenError, ScreenLoading, Skeleton } from "../components/ScreenState";
+import {
+  CampusCrestSticker,
+  ConstellationVertex,
+  SubtestSticker,
+  journeyRank,
+} from "../components/StorybookWidgets";
+import { WEAK_THRESHOLD } from "../components/WeaknessChart";
 import { useApi } from "../hooks";
-import type { MapChapter, MapSubtestGroup } from "../types";
+import type { ChapterDetail, MapChapter, MapResponse, MapSubtestGroup, StageKey } from "../types";
 
-// ─── Konstanta layout peta ────────────────────────────────────────────────────
-const ISLAND_ROW = 190;   // jarak vertikal antar pulau
-const BOTTOM_PAD = 140;   // ruang di bawah pulau pertama
-const TOP_PAD    = 360;   // ruang di atas untuk kastil + langit
-
-const POSITION_X: Record<"left" | "center" | "right", number> = {
-  left:   26,
-  center: 50,
-  right:  74,
+const STAGE_NAME: Record<StageKey, string> = {
+  belajar: "1. Belajar",
+  latsol: "2. Latsol",
+  review: "3. Review",
 };
 
-// posisi kiri/tengah/kanan bergantian (7 pulau)
-const ISLAND_POSITIONS: Array<"left" | "center" | "right"> = [
-  "center", "left", "right", "center", "left", "right", "center",
-];
-
-// ─── Tone pulau berdasarkan status subtes ────────────────────────────────────
-function islandToneOf(group: MapSubtestGroup): "done" | "active" | "locked" | "soon" {
-  if (!group.implemented) return "soon";
-  if (group.done === group.total && group.total > 0) return "done";
-  if (group.done > 0) return "active";
-  return "active"; // semua bisa dikerjakan bebas
-}
-
-// ─── Komponen jalur SVG antarpulau ───────────────────────────────────────────
-function MapPath({
-  groups,
-  width,
-  height,
+// ─── Strip Header Kampus dengan Ilustrasi 16-bit Pixel Sunset Castle ─────────
+function CampusStrip({
+  data,
+  xpPct,
+  stars,
+  maxStars,
 }: {
-  groups: MapSubtestGroup[];
-  width: number;
-  height: number;
+  data: MapResponse;
+  xpPct: number;
+  stars: number;
+  maxStars: number;
 }) {
-  const pts = groups.map((g, i) => ({
-    x: (POSITION_X[ISLAND_POSITIONS[i] ?? "center"] / 100) * width,
-    y: height - BOTTOM_PAD - i * ISLAND_ROW,
-  }));
-
-  const seg = (a: { x: number; y: number }, b: { x: number; y: number }) => {
-    const midY = (a.y + b.y) / 2;
-    return `C ${a.x} ${midY}, ${b.x} ${midY}, ${b.x} ${b.y}`;
-  };
-
-  const full = pts.reduce(
-    (d, p, i) => (i === 0 ? `M ${p.x} ${p.y}` : `${d} ${seg(pts[i - 1]!, p)}`),
-    "",
-  );
-
-  // bagian yang sudah "dilalui" (semua bab selesai)
-  const walkedUntil = groups.reduce(
-    (last, g, i) => (g.done > 0 ? i : last),
-    -1,
-  );
-  const walked = walkedUntil >= 0
-    ? pts
-        .slice(0, walkedUntil + 1)
-        .reduce((d, p, i, arr) => (i === 0 ? `M ${p.x} ${p.y}` : `${d} ${seg(arr[i - 1]!, p)}`), "")
-    : "";
-
+  const rank = journeyRank(xpPct);
   return (
-    <svg
-      className="pointer-events-none absolute inset-0"
-      width={width}
-      height={height}
-      aria-hidden="true"
+    <section
+      data-tour="campus-bar"
+      aria-label="Ringkasan target kampus"
+      className="relative overflow-hidden border-b border-white/10 bg-[#111834]"
     >
-      {/* Jalur abu-abu putus */}
-      <path
-        d={full}
-        fill="none"
-        stroke="var(--color-paper)"
-        strokeOpacity="0.35"
-        strokeWidth="3"
-        strokeDasharray="4 14"
-        strokeLinecap="round"
-      />
-      {/* Jalur emas solid bagian yang sudah dilewati */}
-      {walked && (
-        <path
-          d={walked}
-          fill="none"
-          stroke="var(--color-gold)"
-          strokeWidth="4"
-          strokeDasharray="10 10"
-          strokeLinecap="round"
+      <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+        <img
+          src={campusBannerOf(data.campusName)}
+          onError={(e) => {
+            if (!e.currentTarget.src.endsWith("/images/pixel-banner.jpg")) {
+              e.currentTarget.src = "/images/pixel-banner.jpg";
+            }
+          }}
+          alt=""
+          className="h-full w-full object-cover object-center opacity-80"
         />
-      )}
-    </svg>
-  );
-}
-
-// ─── Satu pulau besar subtes ─────────────────────────────────────────────────
-function SubtestIsland({
-  group,
-  position,
-  onOpen,
-  nodeRef,
-}: {
-  group: MapSubtestGroup;
-  position: "left" | "center" | "right";
-  onOpen: (group: MapSubtestGroup) => void;
-  nodeRef?: React.Ref<HTMLButtonElement>;
-}) {
-  const tone = islandToneOf(group);
-  const tappable = group.implemented;
-  const pct = group.total ? Math.round((group.done / group.total) * 100) : 0;
-
-  return (
-    <button
-      ref={nodeRef}
-      type="button"
-      disabled={!tappable}
-      onClick={() => onOpen(group)}
-      aria-label={`${group.name}, ${group.implemented ? `${pct}% selesai` : "segera hadir"}`}
-      className="group relative flex w-[148px] flex-col items-center text-center disabled:cursor-default"
-    >
-      {/* Label "aktif" di atas pulau */}
-      {tone === "active" && group.done > 0 && (
-        <span className="absolute -top-9 z-10 flex animate-bounce items-center gap-1 rounded-full bg-paper px-3 py-1 text-xs font-bold whitespace-nowrap text-slate shadow-lg">
-          <FourStar size={10} className="text-gold-deep" /> Sedang dikerjakan
-        </span>
-      )}
-
-      <span className="relative block w-32 transition duration-300 group-enabled:group-hover:-translate-y-1.5">
-        {/* Glow pada pulau aktif */}
-        {tone === "active" && (
-          <span
-            className="absolute inset-x-3 top-3 h-10 rounded-full bg-gold/40 blur-md anim-pulse-ring"
-            aria-hidden="true"
-          />
-        )}
-        <IslandArt
-          tone={tone}
-          className="relative w-full drop-shadow-[0_14px_18px_rgba(8,17,58,0.5)]"
-        />
-        {/* Ikon di atas pulau */}
-        <span className="absolute inset-x-0 top-[14%] grid place-items-center" aria-hidden="true">
-          {tone === "locked" && (
-            <span className="grid size-9 place-items-center rounded-full bg-night-900/80 text-paper ring-1 ring-paper/30">
-              <IconLock className="size-4" />
-            </span>
-          )}
-          {tone === "done" && (
-            <span className="grid size-9 place-items-center rounded-full bg-paper text-teal-600 shadow ring-2 ring-teal-400">
-              <FourStar size={14} />
-            </span>
-          )}
-          {tone === "active" && (
-            <span className="grid size-10 place-items-center rounded-full bg-slate text-gold shadow-lg ring-2 ring-gold">
-              <FourStar size={16} className="anim-twinkle" />
-            </span>
-          )}
-          {tone === "soon" && (
-            <span className="font-display text-2xl text-paper/70">?</span>
-          )}
-        </span>
-      </span>
-
-      {/* Nama dan status */}
-      <span className="mt-1.5 line-clamp-2 text-[13px] font-bold leading-tight text-paper drop-shadow">
-        {group.name}
-      </span>
-      <span className={`mt-0.5 text-[11px] font-bold ${tone === "active" ? "text-gold" : "text-sky-100/65"}`}>
-        {!group.implemented
-          ? "Segera hadir"
-          : tone === "done"
-            ? `Selesai · ${pct}%`
-            : `${group.done}/${group.total} bab`}
-      </span>
-    </button>
-  );
-}
-
-// ─── Header menempel ──────────────────────────────────────────────────────────
-function StickyHeader({
-  done,
-  total,
-  campusXp,
-  campusXpTarget,
-}: {
-  done: number;
-  total: number;
-  campusXp: number;
-  campusXpTarget: number;
-}) {
-  return (
-    <header className="sticky top-[var(--shell-top,0px)] z-30 border-b border-white/10 bg-night-950/75 px-4 pt-3 pb-3.5 backdrop-blur-md sm:px-6">
-      <div className="flex items-center gap-3">
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[11px] font-bold tracking-[0.2em] text-gold uppercase">
-            Peta perjalanan · {done}/{total} bab selesai
-          </p>
-          <h1 className="truncate text-xl leading-tight text-paper">Rute bintang</h1>
-        </div>
-      </div>
-      <ProgressBar
-        className="mt-3"
-        label="Bar kampus (XP)"
-        value={campusXp}
-        max={campusXpTarget}
-        tone="gold"
-        dark
-      />
-    </header>
-  );
-}
-
-// ─── Panel samping bab (desktop) ─────────────────────────────────────────────
-function SubtestPanel({
-  group,
-  onEnter,
-}: {
-  group: MapSubtestGroup;
-  onEnter: () => void;
-}) {
-  const navigate = useNavigate();
-  const pct = group.total ? Math.round((group.done / group.total) * 100) : 0;
-  return (
-    <div className="space-y-4">
-      <div>
-        <p className="text-[11px] font-bold tracking-[0.2em] text-gold uppercase">{group.short}</p>
-        <h2 className="mt-1 text-2xl leading-tight text-paper">{group.name}</h2>
-        <p className="mt-1 text-sm text-sky-100/70">
-          {group.done}/{group.total} bab selesai · {pct}%
-        </p>
+        <div className="absolute inset-0 bg-gradient-to-r from-[#111834]/95 via-[#111834]/72 to-[#111834]/20" />
+        <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#111834] to-transparent" />
       </div>
 
-      <ProgressBar
-        label="Progres subtes"
-        value={group.done}
-        max={group.total || 1}
-        tone="gold"
-        dark
-      />
-
-      {group.chapters.length > 0 && (
-        <div className="space-y-2">
-          {group.chapters.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => navigate(`/bab/${c.id}`)}
-              className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left ring-1 transition hover:bg-white/10 ${
-                c.status === "done"
-                  ? "bg-white/5 ring-white/10"
-                  : "bg-gold/10 ring-gold/30"
-              }`}
-            >
-              <span
-                className={`grid size-8 shrink-0 place-items-center rounded-full ${
-                  c.status === "done"
-                    ? "bg-teal-600 text-white"
-                    : "bg-slate text-gold ring-1 ring-gold"
-                }`}
-              >
-                {c.status === "done" ? (
-                  <FourStar size={12} />
-                ) : (
-                  <FourStar size={12} className="anim-twinkle" />
-                )}
+      <div className="relative mx-auto flex max-w-[1380px] flex-col gap-5 px-4 py-6 sm:px-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex items-center gap-4">
+          <CampusCrestSticker campusName={data.campusName || "PTN"} />
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-[#ffd780]/15 px-2.5 py-0.5 text-xs font-bold text-[#ffd780] ring-1 ring-[#ffd780]/35">
+                {rank.label}
               </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-bold text-paper">{c.title}</p>
-                <p className="text-[11px] text-sky-100/60">
-                  {c.status === "done" ? (
-                    <StarRating value={c.stars} size="sm" />
-                  ) : (
-                    "Bisa dikerjakan"
-                  )}
-                </p>
-              </div>
-            </button>
-          ))}
+              <span className="text-xs text-[#fff1c4]/85 tabular-nums">
+                {data.chaptersDone}/{data.chaptersTotal} bab · {stars}/{maxStars} bintang
+              </span>
+            </div>
+            <h1 className="mt-1 truncate text-xl leading-tight text-paper sm:text-2xl">
+              {data.campusName || "Kampus tujuan"}
+            </h1>
+            {data.majorName && (
+              <p className="truncate text-sm text-[#e3eefb]/85">{data.majorName}</p>
+            )}
+          </div>
         </div>
-      )}
 
-      <Button
-        variant="ghost-light"
-        icon="none"
-        className="w-full justify-center"
-        onClick={onEnter}
-      >
-        Masuk ke subtes ini
-      </Button>
-    </div>
-  );
-}
-
-// ─── Level 2: detail dalam subtes ────────────────────────────────────────────
-function SubIslandButton({
-  chapter,
-  onClick,
-}: {
-  chapter: MapChapter;
-  onClick: () => void;
-}) {
-  const done = chapter.status === "done";
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={`${chapter.title}, ${done ? "Selesai" : "Bisa dikerjakan"}`}
-      className="group flex flex-col items-center text-center transition duration-300 hover:-translate-y-1"
-    >
-      <span className="relative block">
-        {!done && (
-          <span
-            className="absolute inset-x-2 top-2 h-8 rounded-full bg-sky-300/30 blur-md anim-pulse-ring"
-            aria-hidden="true"
-          />
-        )}
-        <IslandArt
-          tone={done ? "done" : "active"}
-          className="relative w-24 drop-shadow-[0_10px_14px_rgba(0,0,0,0.6)] transition duration-300 group-hover:scale-105 sm:w-28"
-        />
-        <span className="absolute inset-x-0 top-[14%] grid place-items-center" aria-hidden="true">
-          {done ? (
-            <span className="grid size-9 place-items-center rounded-full bg-paper text-teal-600 shadow ring-2 ring-teal-400">
-              <FourStar size={13} />
-            </span>
-          ) : (
-            <span className="grid size-10 place-items-center rounded-full bg-slate text-gold shadow-lg ring-2 ring-gold">
-              <FourStar size={15} className="anim-twinkle" />
-            </span>
-          )}
-        </span>
-      </span>
-      <span className="mt-2 line-clamp-2 text-[13px] font-bold leading-tight text-paper drop-shadow">
-        {chapter.title}
-      </span>
-      <span className={`text-[11px] font-bold ${done ? "text-gold" : "text-sky-100/70"}`}>
-        {done ? <StarRating value={chapter.stars} size="sm" /> : "Bisa dikerjakan"}
-      </span>
-    </button>
-  );
-}
-
-function SubtestDetailView({
-  group,
-  onSelectChapter,
-  onBack,
-}: {
-  group: MapSubtestGroup;
-  onSelectChapter: (c: MapChapter) => void;
-  onBack: () => void;
-}) {
-  return (
-    <div className="relative flex min-h-[calc(100svh-var(--shell-top,0px))] flex-col overflow-hidden bg-gradient-to-b from-night-950 via-night-900 to-night-700">
-      {/* Stardust latar */}
-      <svg
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-40"
-        viewBox="0 0 400 600"
-        preserveAspectRatio="xMidYMid slice"
-        aria-hidden="true"
-      >
-        <StarDust width={400} height={600} count={80} seed={group.id.charCodeAt(0) + 3} />
-      </svg>
-
-      {/* Header dalam subtes */}
-      <header className="relative z-10 sticky top-[var(--shell-top,0px)] flex items-center gap-3 border-b border-white/10 bg-night-950/75 px-4 py-3 backdrop-blur-md sm:px-6">
-        <button
-          type="button"
-          onClick={onBack}
-          aria-label="Kembali ke peta"
-          className="grid size-10 place-items-center rounded-full bg-white/10 text-paper ring-1 ring-paper/30 transition hover:bg-white/20"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2.4}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="size-5"
-            aria-hidden="true"
-          >
-            <path d="M19 12H5M11 6l-6 6 6 6" />
-          </svg>
-        </button>
-        <div>
-          <p className="text-[11px] font-bold tracking-[0.2em] text-gold uppercase">
-            {group.short} · {group.done}/{group.total} bab selesai
-          </p>
-          <h2 className="font-display text-xl leading-tight text-paper">{group.name}</h2>
-        </div>
-      </header>
-
-      {/* Pulau bab */}
-      <div className="relative z-10 flex flex-1 items-center justify-center px-4 py-10">
-        {group.chapters.length === 0 ? (
-          <p className="text-center text-sky-100/60">Belum ada bab yang tersedia.</p>
-        ) : (
-          <div
-            className={`mx-auto grid gap-x-8 gap-y-12 ${
-              group.chapters.length <= 2
-                ? "grid-cols-2"
-                : group.chapters.length <= 4
-                  ? "grid-cols-2 sm:grid-cols-2"
-                  : "grid-cols-2 sm:grid-cols-3"
-            } max-w-lg`}
-          >
-            {group.chapters.map((c) => (
-              <SubIslandButton key={c.id} chapter={c} onClick={() => onSelectChapter(c)} />
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Dekorasi kastil */}
-      <div className="pointer-events-none absolute top-12 right-4 opacity-15" aria-hidden="true">
-        <svg viewBox="0 0 200 160" width="180" height="140">
-          <Castle x={130} y={130} scale={0.7} color="#ffd780" />
-        </svg>
-      </div>
-    </div>
-  );
-}
-
-// ─── Dialog ringkasan bab ─────────────────────────────────────────────────────
-function ChapterDialog({
-  chapter,
-  onClose,
-  onOpen,
-}: {
-  chapter: MapChapter | null;
-  onClose: () => void;
-  onOpen: () => void;
-}) {
-  return (
-    <Dialog
-      open={chapter !== null}
-      onClose={onClose}
-      title={chapter?.title ?? "Bab"}
-      confirmLabel="Buka bab"
-      onConfirm={onOpen}
-    >
-      {chapter && (
-        <div className="space-y-4 text-left">
-          <p className="text-[11px] font-bold tracking-[0.2em] text-gold-deep uppercase">
-            {chapter.subtestName}
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {chapter.submateri.map((s) => (
-              <Badge key={s} tone="gold">{s}</Badge>
-            ))}
-          </div>
-          <div className="flex items-center justify-between rounded-xl bg-paper-2/70 px-3 py-2.5 ring-1 ring-paper-line">
-            <span className="text-sm font-bold text-slate">Bintang Latsol</span>
-            <StarRating value={chapter.stars} size="sm" />
-          </div>
+        <div className="w-full max-w-sm rounded-2xl bg-[#141b3d]/80 p-4 ring-1 ring-white/15 backdrop-blur-sm lg:w-80">
           <ProgressBar
-            label="XP bab ini"
-            value={chapter.xp}
-            max={chapter.xpMax}
+            label="Bar kampus"
+            value={data.campusXp}
+            max={data.campusXpTarget}
             tone="gold"
             dark
           />
-          <p className={`text-xs font-bold ${chapter.status === "done" ? "text-teal-600" : "text-gold-deep"}`}>
-            {chapter.status === "done"
-              ? "Bab selesai — bebas dikerjakan ulang."
-              : "Bisa dikerjakan sekarang."}
+          <p className="mt-1.5 text-right text-xs text-[#ffd780]/85 tabular-nums">
+            {rank.nextHint}
           </p>
         </div>
-      )}
-    </Dialog>
+      </div>
+    </section>
   );
 }
 
-// ─── Hook lebar kontainer ─────────────────────────────────────────────────────
-function useWidth<T extends HTMLElement>() {
-  const [el, setEl] = useState<T | null>(null);
-  const [width, setWidth] = useState(0);
-  useLayoutEffect(() => {
-    if (!el) return;
-    const ro = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
-    ro.observe(el);
-    setWidth(el.clientWidth);
-    return () => ro.disconnect();
-  }, [el]);
-  return { ref: setEl, width };
+// ─── Kartu Materi (Bab) bergaya 16-bit RPG Pixel ─────────────────────────────
+function ExpandableChapterCard({
+  chapter,
+  index,
+  isNext,
+  weakMap,
+  expanded,
+  onToggle,
+  onNavigate,
+}: {
+  chapter: MapChapter;
+  index: number;
+  isNext: boolean;
+  weakMap: Record<string, number>;
+  expanded: boolean;
+  onToggle: () => void;
+  onNavigate: (path: string) => void;
+}) {
+  const [detail, setDetail] = useState<ChapterDetail | null>(null);
+  const [loadingDetail, setLoadingDetail] = useState(false);
+
+  useEffect(() => {
+    if (!expanded || detail) return;
+    let cancelled = false;
+    setLoadingDetail(true);
+    api
+      .getChapter(chapter.id)
+      .then((res) => {
+        if (!cancelled) setDetail(res);
+      })
+      .catch(() => {
+        /* fallback tampilkan daftar submateri dari chapter */
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingDetail(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [expanded, detail, chapter.id]);
+
+  const done = chapter.status === "done";
+  const vertexStatus = done ? "done" : isNext ? "next" : "upcoming";
+  const weakScores = chapter.submateri
+    .map((s) => weakMap[s])
+    .filter((v): v is number => v !== undefined && v < WEAK_THRESHOLD);
+  const hasWeak = !done && weakScores.length > 0;
+
+  return (
+    <li
+      className={`overflow-hidden rounded-2xl transition-colors duration-150 ${
+        expanded
+          ? "bg-white ring-2 ring-gold-deep shadow-sm"
+          : isNext
+            ? "bg-[#faf7f0] ring-1 ring-gold-deep/60"
+            : "bg-paper-2/80 ring-1 ring-paper-line"
+      }`}
+    >
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={expanded}
+        className="flex w-full items-center gap-3.5 p-4 text-left hover:bg-white/70 sm:p-5"
+      >
+        <ConstellationVertex status={vertexStatus} index={index} />
+
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="font-display text-base leading-snug text-slate sm:text-lg">
+              {chapter.title}
+            </h3>
+            {hasWeak && (
+              <span className="rounded-md bg-ruby-soft px-2 py-0.5 text-xs font-bold text-ruby tabular-nums">
+                Prioritas diagnostik · {Math.min(...weakScores)}%
+              </span>
+            )}
+            {!hasWeak && isNext && (
+              <span className="rounded-md bg-gold-soft px-2 py-0.5 text-xs font-bold text-[#8a5320] ring-1 ring-gold-deep/25">
+                Disarankan
+              </span>
+            )}
+            {done && (
+              <span className="rounded-md bg-teal-100 px-2 py-0.5 text-xs font-bold text-teal-800">
+                Selesai
+              </span>
+            )}
+          </div>
+          <p className="mt-1 text-xs text-slate-mute tabular-nums">
+            {chapter.submateri.length} submateri · {chapter.xp}/{chapter.xpMax} XP
+          </p>
+        </div>
+
+        <div className="flex shrink-0 items-center gap-3">
+          {done && (
+            <div className="hidden sm:block">
+              <StarRating value={chapter.stars} size="sm" />
+            </div>
+          )}
+          <span className="rounded-lg bg-paper-2 px-2.5 py-1 text-xs font-bold text-slate ring-1 ring-paper-line">
+            {expanded ? "Tutup ▲" : "Submateri ▼"}
+          </span>
+        </div>
+      </button>
+
+      {expanded && (
+        <div className="border-t border-paper-line bg-[#faf7f0] px-4 pt-4 pb-5 sm:px-5">
+          <p className="text-xs font-bold text-slate-mute">Daftar submateri di bab ini</p>
+
+          {loadingDetail && (
+            <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+              <Skeleton className="h-24 rounded-xl" />
+              <Skeleton className="h-24 rounded-xl" />
+            </div>
+          )}
+
+          {!loadingDetail && detail && detail.materials.length > 0 && (
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              {detail.materials.map((m, idx) => {
+                const diagPct = weakMap[m.submateri];
+                const isWeak = diagPct !== undefined && diagPct < WEAK_THRESHOLD;
+                return (
+                  <div
+                    key={m.submateri}
+                    className={`rounded-xl bg-white p-3.5 ring-1 ${
+                      isWeak ? "ring-ruby/45" : "ring-paper-line"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="grid size-5 shrink-0 place-items-center rounded-md bg-gold-soft font-display text-[11px] text-[#8a5320] tabular-nums">
+                          {idx + 1}
+                        </span>
+                        <p className="truncate font-display text-sm text-slate">{m.submateri}</p>
+                      </div>
+                      {diagPct !== undefined && (
+                        <span
+                          className={`shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-bold tabular-nums ${
+                            isWeak
+                              ? "bg-ruby-soft text-ruby"
+                              : diagPct < 80
+                                ? "bg-gold-soft text-[#8a5320]"
+                                : "bg-teal-100 text-teal-800"
+                          }`}
+                        >
+                          Diagnostik {diagPct}%
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-2 text-xs leading-relaxed text-slate-soft">{m.rule}</p>
+                    <p className="mt-2 rounded-lg bg-ruby-soft/65 px-2.5 py-1.5 text-[11px] leading-snug text-ruby">
+                      <strong>Jebakan:</strong> {m.trap}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {!loadingDetail && (!detail || detail.materials.length === 0) && (
+            <ul className="mt-2.5 flex flex-wrap gap-2">
+              {chapter.submateri.map((s) => (
+                <li
+                  key={s}
+                  className="rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-slate ring-1 ring-paper-line"
+                >
+                  {s}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-paper-line pt-4">
+            <div className="flex flex-wrap gap-2">
+              {(detail?.stages ?? []).map((st) => {
+                const locked = st.status === "locked";
+                const stDone = st.status === "done";
+                return (
+                  <button
+                    key={st.key}
+                    type="button"
+                    disabled={locked}
+                    onClick={() => onNavigate(`/bab/${chapter.id}/${st.key}`)}
+                    className={`inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-xs font-bold transition-colors ${
+                      locked
+                        ? "cursor-not-allowed bg-paper-2 text-slate-mute/70 ring-1 ring-paper-line"
+                        : stDone
+                          ? "bg-teal-100 text-teal-800 ring-1 ring-teal-600/30 hover:bg-teal-600 hover:text-white"
+                          : "bg-[#141b3d] text-[#ffd780] hover:bg-[#1f2b5c]"
+                    }`}
+                  >
+                    {stDone && <IconCheck className="size-3.5" />}
+                    {locked && <IconLock className="size-3" />}
+                    <span>{STAGE_NAME[st.key]}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onNavigate(`/bab/${chapter.id}`)}
+              className="px-btn-teal inline-flex h-10 items-center px-4 font-display text-xs"
+            >
+              Buka halaman bab →
+            </button>
+          </div>
+        </div>
+      )}
+    </li>
+  );
 }
 
-const isDesktop = () =>
-  typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches;
+// ─── Dialog Detail Subtes bergaya JRPG Window ────────────────────────────────
+function SubtestDetailModal({
+  group,
+  nextId,
+  weakMap,
+  onClose,
+  onNavigate,
+}: {
+  group: MapSubtestGroup | null;
+  nextId: string | null;
+  weakMap: Record<string, number>;
+  onClose: () => void;
+  onNavigate: (path: string) => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [expandedChapterId, setExpandedChapterId] = useState<string | null>(null);
+
+  const sortedChapters = useMemo(() => {
+    if (!group) return [];
+    return [...group.chapters].sort((a, b) => {
+      const aWeak =
+        a.status !== "done" && a.submateri.some((s) => (weakMap[s] ?? 100) < WEAK_THRESHOLD);
+      const bWeak =
+        b.status !== "done" && b.submateri.some((s) => (weakMap[s] ?? 100) < WEAK_THRESHOLD);
+      if (aWeak !== bWeak) return aWeak ? -1 : 1;
+      return 0;
+    });
+  }, [group, weakMap]);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (group && !el.open) {
+      el.showModal();
+      const target =
+        sortedChapters.find((c) => c.id === nextId)?.id ?? sortedChapters[0]?.id ?? null;
+      setExpandedChapterId(target);
+    }
+    if (!group && el.open) el.close();
+  }, [group, nextId, sortedChapters]);
+
+  const pct = group?.total ? Math.round((group.done / group.total) * 100) : 0;
+
+  return (
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      onClick={(e) => {
+        if (e.target === ref.current) onClose();
+      }}
+      aria-labelledby="subtest-modal-title"
+      className="m-auto max-h-[88svh] w-[min(94vw,760px)] overflow-y-auto bg-transparent p-0 text-slate backdrop:bg-[#090e26]/80"
+    >
+      {group && (
+        <div className="px-box-paper p-5 sm:p-7">
+          <div className="flex items-start justify-between gap-4 border-b-2 border-[#d8c9a3] pb-4">
+            <div className="flex min-w-0 items-center gap-3.5">
+              <SubtestSticker short={group.short} />
+              <div className="min-w-0">
+                <h2
+                  id="subtest-modal-title"
+                  className="font-display text-xl leading-tight text-slate sm:text-2xl"
+                >
+                  {group.name}
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-mute tabular-nums">
+                  {group.done} dari {group.total} bab selesai ({pct}%) · Klik bab untuk melihat
+                  submateri
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              aria-label="Tutup detail subtes"
+              onClick={onClose}
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-paper-2 text-slate ring-1 ring-paper-line transition-colors hover:bg-white"
+            >
+              <IconClose className="size-5" />
+            </button>
+          </div>
+
+          <ol className="mt-5 space-y-3">
+            {sortedChapters.map((c, i) => (
+              <ExpandableChapterCard
+                key={c.id}
+                chapter={c}
+                index={i}
+                isNext={c.id === nextId}
+                weakMap={weakMap}
+                expanded={expandedChapterId === c.id}
+                onToggle={() =>
+                  setExpandedChapterId((prev) => (prev === c.id ? null : c.id))
+                }
+                onNavigate={(path) => {
+                  onClose();
+                  onNavigate(path);
+                }}
+              />
+            ))}
+          </ol>
+        </div>
+      )}
+    </dialog>
+  );
+}
 
 // ─── Layar utama ──────────────────────────────────────────────────────────────
-type View = { kind: "map" } | { kind: "subtest"; group: MapSubtestGroup };
-
 export function MapScreen() {
   const { data, error, loading, reload } = useApi(() => api.getMap());
-  const { user } = useAuth();
+  const weakness = useApi(() => api.getWeakness());
   const navigate = useNavigate();
-  const { ref: mapRef, width } = useWidth<HTMLDivElement>();
+  const [openedGroup, setOpenedGroup] = useState<MapSubtestGroup | null>(null);
 
-  const [view, setView] = useState<View>({ kind: "map" });
-  const [selectedChapter, setSelectedChapter] = useState<MapChapter | null>(null);
-
-  // Animasi fade masuk/keluar subtes
-  const [fade, setFade] = useState(false);
-  const enterSubtest = (group: MapSubtestGroup) => {
-    setFade(true);
-    setTimeout(() => {
-      setView({ kind: "subtest", group });
-      setFade(false);
-    }, 220);
-  };
-  const exitSubtest = () => {
-    setFade(true);
-    setTimeout(() => {
-      setView({ kind: "map" });
-      setFade(false);
-    }, 220);
-  };
-
-  // Sinkronkan view saat data berubah
-  useEffect(() => {
-    if (!data) return;
-    if (view.kind === "subtest") {
-      const updated = data.groups.find((g) => g.id === view.group.id);
-      if (updated) setView({ kind: "subtest", group: updated });
+  const { weakMap, diagnosticBySubtest } = useMemo(() => {
+    const wm: Record<string, number> = {};
+    const grouped: Record<string, number[]> = {};
+    for (const item of weakness.data?.items ?? []) {
+      wm[item.submateri] = item.percent;
+      (grouped[item.subtest] ??= []).push(item.percent);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data]);
+    const bySub: Record<string, SubtestDiagnosticMeta> = {};
+    for (const [subtest, scores] of Object.entries(grouped)) {
+      const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+      bySub[subtest] = {
+        weakCount: scores.filter((s) => s < WEAK_THRESHOLD).length,
+        avgPercent: avg,
+      };
+    }
+    return { weakMap: wm, diagnosticBySubtest: bySub };
+  }, [weakness.data]);
 
   const groups = data?.groups ?? [];
-  const height = BOTTOM_PAD + TOP_PAD + Math.max(groups.length - 1, 0) * ISLAND_ROW;
+  const active = groups.filter((g) => g.implemented && g.chapters.length > 0);
+  const chapters = active.flatMap((g) => g.chapters);
 
-  // ── Render Level 2 (dalam subtes) ──
-  if (view.kind === "subtest") {
-    return (
-      <div
-        style={{ opacity: fade ? 0 : 1, transition: "opacity 0.22s ease" }}
-      >
-        <SubtestDetailView
-          group={view.group}
-          onSelectChapter={(c) => setSelectedChapter(c)}
-          onBack={exitSubtest}
-        />
-        <ChapterDialog
-          chapter={selectedChapter}
-          onClose={() => setSelectedChapter(null)}
-          onOpen={() => {
-            if (selectedChapter) navigate(`/bab/${selectedChapter.id}`);
-            setSelectedChapter(null);
-          }}
-        />
-      </div>
-    );
-  }
+  const recommendedChapter = useMemo(() => {
+    const unfinished = chapters.filter((c) => c.status !== "done");
+    if (unfinished.length === 0) return null;
+    const scoreOf = (c: MapChapter) => {
+      const vals = c.submateri.map((s) => weakMap[s]).filter((v): v is number => v !== undefined);
+      return vals.length > 0 ? Math.min(...vals) : 100;
+    };
+    return [...unfinished].sort((a, b) => scoreOf(a) - scoreOf(b))[0] ?? null;
+  }, [chapters, weakMap]);
 
-  // ── Render Level 1 (peta utama) ──
+  const priorityGroupId = recommendedChapter?.subtestId ?? null;
+  const stars = chapters.reduce((sum, c) => sum + c.stars, 0);
+  const xpPct = data?.campusXpTarget
+    ? Math.round((data.campusXp / data.campusXpTarget) * 100)
+    : 0;
+
   return (
-    <div
-      className="min-h-svh bg-gradient-to-b from-night-950 via-night-900 to-night-700 text-paper overflow-x-hidden"
-      style={{ opacity: fade ? 0 : 1, transition: "opacity 0.22s ease" }}
-    >
-      {/* Kolom peta fullscreen */}
-      <div className="min-w-0 overflow-x-hidden">
-        {/* Header menempel */}
-        {data ? (
-          <div className="sticky top-[var(--shell-top,0px)] z-30 border-b border-white/10 bg-night-950/75 px-4 pt-3 pb-3.5 backdrop-blur-md sm:px-6">
-            <div className="flex items-center gap-3">
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[11px] font-bold tracking-[0.2em] text-gold uppercase">
-                  Peta perjalanan · {data.chaptersDone}/{data.chaptersTotal} bab selesai
-                </p>
-                <h1 className="truncate text-xl leading-tight text-paper">
-                  {data.campusName || "Rute bintang"}
-                </h1>
-              </div>
-            </div>
-            <ProgressBar
-              className="mt-3"
-              label="Bar kampus (XP)"
-              value={data.campusXp}
-              max={data.campusXpTarget}
-              tone="gold"
-              dark
+    <div className="pixel-sky-bg min-h-[calc(100svh-var(--shell-top,0px))] text-paper">
+      {loading && <ScreenLoading label="Membuka peta" dark />}
+      {error && (
+        <div className="px-4 py-10">
+          <ScreenError message={error} onRetry={reload} dark />
+        </div>
+      )}
+
+      {data && (
+        <>
+          <CampusStrip
+            data={data}
+            xpPct={xpPct}
+            stars={stars}
+            maxStars={chapters.length * 3}
+          />
+
+          <div className="mx-auto max-w-[1380px] space-y-5 px-4 py-6 sm:px-6 lg:py-8">
+            <JourneyMapBoard
+              groups={groups}
+              priorityGroupId={priorityGroupId}
+              diagnosticBySubtest={diagnosticBySubtest}
+              campusName={data.campusName}
+              allDone={data.allDone}
+              xpPct={xpPct}
+              nextLabel={recommendedChapter ? `Disarankan: ${recommendedChapter.title}` : null}
+              onSelectGroup={(g) => g.implemented && setOpenedGroup(g)}
+              onStartNext={() => recommendedChapter && navigate(`/bab/${recommendedChapter.id}`)}
+              onOpenTryout={() => navigate("/tryout")}
+              onOpenEnding={() => navigate("/ending")}
             />
+
+            <Hint hintKey="map-bar">
+              Kamu bebas memilih <strong>wilayah subtes mana saja</strong> terlebih dahulu. Pin{" "}
+              <strong>Prioritas diagnostik</strong> menandai materi terlemahmu dari tes diagnostik.
+            </Hint>
           </div>
-        ) : (
-          <div className="h-[100px]" />
-        )}
 
-        {loading && <ScreenLoading label="Membuka peta" dark />}
-        {error && (
-          <div className="px-4 py-10">
-            <ScreenError message={error} onRetry={reload} dark />
-          </div>
-        )}
-
-        {data && (
-          <>
-            {data.allDone && (
-              <div className="sticky top-[calc(var(--shell-top,0px)+104px)] z-20 px-4 pt-3 lg:hidden">
-                <Notice title="Bar kampus penuh!" className="rounded-2xl">
-                  <Button size="sm" className="mt-2" onClick={() => navigate("/ending")}>
-                    Lihat layar akhir
-                  </Button>
-                </Notice>
-              </div>
-            )}
-
-            {/* Kontainer peta dengan tinggi proporsional */}
-            <div
-              ref={mapRef}
-              className="relative mx-auto max-w-[640px]"
-              style={{ height }}
-            >
-              {/* Puncak: kastil kampus impian */}
-              <div className="absolute inset-x-[-20%] top-0 h-[360px] overflow-hidden">
-                <SkyScene
-                  className="absolute inset-0 h-full w-full"
-                  castle
-                  star={{ x: 800, y: 300, size: 120 }}
-                />
-                <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-night-900" />
-                <div className="absolute inset-x-0 top-6 text-center">
-                  <p className="text-[11px] font-bold tracking-[0.3em] text-gold uppercase">
-                    Tujuan akhir
-                  </p>
-                  <p className="glow-text mt-1 font-display text-2xl text-paper">
-                    {data.campusName || "Kampus impianmu"}
-                  </p>
-                  <p className="text-sm text-sky-100/80">{data.majorName}</p>
-                </div>
-              </div>
-
-              {/* Bintang latar */}
-              <svg
-                className="pointer-events-none absolute inset-x-0 top-[340px] bottom-0 w-full"
-                style={{ height: Math.max(height - 340, 0) }}
-                viewBox="0 0 430 1600"
-                preserveAspectRatio="xMidYMid slice"
-                aria-hidden="true"
-              >
-                <StarDust width={430} height={1600} count={110} seed={7} />
-              </svg>
-
-              {/* Jalur antarpulau */}
-              {width > 0 && (
-                <MapPath groups={groups} width={width} height={height} />
-              )}
-
-              {/* Pulau-pulau subtes */}
-              <ol>
-                {groups.map((group, i) => {
-                  const pos = ISLAND_POSITIONS[i] ?? "center";
-                  return (
-                    <li
-                      key={group.id}
-                      className="absolute -translate-x-1/2 -translate-y-[38%]"
-                      style={{
-                        left: `${POSITION_X[pos]}%`,
-                        top: height - BOTTOM_PAD - i * ISLAND_ROW,
-                      }}
-                    >
-                      <SubtestIsland
-                        group={group}
-                        position={pos}
-                        onOpen={(g) => enterSubtest(g)}
-                      />
-                    </li>
-                  );
-                })}
-              </ol>
-
-              {/* Label awal perjalanan */}
-              <p className="absolute inset-x-0 bottom-3 text-center text-xs text-sky-100/55">
-                <FourStar size={10} className="mr-1 inline text-gold" /> Awal perjalanan
-                {user?.name ? ` · ${user.name}` : ""}
-              </p>
-            </div>
-          </>
-        )}
-      </div>
-
-      {/* Dialog bab (mobile, dari panel) */}
-      <ChapterDialog
-        chapter={selectedChapter}
-        onClose={() => setSelectedChapter(null)}
-        onOpen={() => {
-          if (selectedChapter) navigate(`/bab/${selectedChapter.id}`);
-          setSelectedChapter(null);
-        }}
-      />
+          <SubtestDetailModal
+            group={openedGroup}
+            nextId={recommendedChapter?.id ?? null}
+            weakMap={weakMap}
+            onClose={() => setOpenedGroup(null)}
+            onNavigate={(path) => navigate(path)}
+          />
+        </>
+      )}
     </div>
   );
 }

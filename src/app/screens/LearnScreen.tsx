@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router";
-import { ArrowButton, Button, FourStar, PlaceholderTag } from "@/lumina-ui";
+import { ArrowButton, Button, PlaceholderTag } from "@/lumina-ui";
 import { api, type Answers } from "../api";
 import { AppHeader } from "../components/AppHeader";
 import { QuizRunner } from "../components/QuizRunner";
@@ -37,7 +37,7 @@ export function LearnScreen() {
     try {
       setResult(await api.submitStage(id, "belajar", answers));
     } catch (e) {
-      setSendError(e instanceof Error ? e.message : "Gagal menyimpan hasil.");
+      setSendError(e instanceof Error ? e.message : "Koneksi bermasalah — hasil belum tersimpan, coba lagi.");
     }
   };
 
@@ -86,11 +86,11 @@ export function LearnScreen() {
                   aria-label={`Kartu ${i + 1} dari ${materials.length}: ${m.submateri}`}
                 >
                   <div className="overflow-hidden rounded-2xl bg-white/80 ring-1 ring-paper-line">
-                    <header className="bg-gradient-to-r from-night-900 to-night-700 px-5 py-4">
-                      <p className="text-[11px] font-bold tracking-[0.2em] text-gold uppercase">
-                        Kartu {i + 1} dari {materials.length}
-                      </p>
-                      <h2 className="text-2xl text-paper">{m.submateri}</h2>
+                    <header className="flex items-baseline justify-between gap-3 bg-gradient-to-r from-night-900 to-night-700 px-5 py-4">
+                      <h2 className="text-xl text-paper sm:text-2xl">{m.submateri}</h2>
+                      <span className="shrink-0 rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-bold text-gold">
+                        {i + 1}/{materials.length}
+                      </span>
                     </header>
                     <dl className="space-y-4 p-5">
                       {[
@@ -99,11 +99,7 @@ export function LearnScreen() {
                         ["Jebakan umum", m.trap, "text-ruby"],
                       ].map(([label, text, tone]) => (
                         <div key={label}>
-                          <dt
-                            className={`flex items-center gap-1.5 text-xs font-bold tracking-[0.15em] uppercase ${tone}`}
-                          >
-                            <FourStar size={10} /> {label}
-                          </dt>
+                          <dt className={`text-xs font-bold ${tone}`}>{label}</dt>
                           <dd className="mt-1 leading-relaxed text-slate">{text}</dd>
                         </div>
                       ))}
@@ -123,7 +119,7 @@ export function LearnScreen() {
                 {materials.map((_, i) => (
                   <span
                     key={i}
-                    className={`h-2 rounded-full transition-all ${i === card ? "w-6 bg-slate" : "w-2 bg-paper-line"}`}
+                    className={`h-2 rounded-full transition-[background-color,opacity] duration-150 ${i === card ? "w-6 bg-slate" : "w-2 bg-paper-line"}`}
                   />
                 ))}
               </div>
