@@ -1,7 +1,12 @@
 {
-  "description": "Helps users define a website’s theme, components, and color palette by asking about their references and preferences before making design decisions.",
+  "title": "Lumina — Belajar UTBK Serasa Naik Level",
+  "description": "Platform persiapan UTBK/SNBT bergamifikasi di peta wilayah 7 subtes dengan X-Ray Kesalahan AI menuju kampus impian.",
+  "language": "id",
+  "icons": {
+    "icon": "/favicon.svg"
+  },
   "robots": {
-    "index": false
+    "index": true
   },
   "accessibility": {
     "addBypassLinks": false,
