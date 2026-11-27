@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
-import { APP_NAME, ROUTES } from "@/config";
+import { APP_NAME } from "@/config";
 import { FourStar } from "@/lumina-ui";
 import { useAuth } from "../auth/AuthProvider";
 import { AdminConfirmDialog, AdminIconClose } from "./components/AdminPrimitives";
@@ -263,7 +263,7 @@ export function AdminLayout() {
         confirmLabel="Keluar"
         danger={false}
         onConfirm={() => {
-          navigate(ROUTES.adminLogin);
+          navigate("/");
           void logout();
         }}
       />

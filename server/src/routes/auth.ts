@@ -8,6 +8,31 @@ import { buildMeResponse, resetDemoAccountIfNeeded } from "../services/progress.
 
 const router = Router();
 
+/** Brute-force limiter khusus login Admin: maks 5 percobaan gagal / 15 menit per IP. */
+const ADMIN_WINDOW_MS = 15 * 60 * 1000;
+const ADMIN_MAX_FAILS = 5;
+const adminFailedAttempts = new Map<string, number[]>();
+
+function getClientIp(ip: string | undefined): string {
+  return ip || "unknown";
+}
+
+function checkAdminRateLimit(ip: string) {
+  const now = Date.now();
+  const fails = (adminFailedAttempts.get(ip) ?? []).filter((t) => now - t < ADMIN_WINDOW_MS);
+  adminFailedAttempts.set(ip, fails);
+  if (fails.length >= ADMIN_MAX_FAILS) {
+    throw new HttpError(429, "Terlalu banyak percobaan gagal. Silakan coba lagi 15 menit kemudian.");
+  }
+}
+
+function recordAdminFail(ip: string) {
+  const now = Date.now();
+  const fails = (adminFailedAttempts.get(ip) ?? []).filter((t) => now - t < ADMIN_WINDOW_MS);
+  fails.push(now);
+  adminFailedAttempts.set(ip, fails);
+}
+
 const loginSchema = z.object({
   email: z.string().trim().email("Format email belum benar."),
   password: z.string().min(1, "Kata sandi wajib diisi."),
@@ -45,14 +70,19 @@ router.post("/login", async (req, res, next) => {
 
 router.post("/admin/login", async (req, res, next) => {
   try {
+    const ip = getClientIp(req.ip);
+    checkAdminRateLimit(ip);
+
     const { email, password } = loginSchema.parse(req.body);
     const cleanEmail = email.toLowerCase();
 
     const user = await prisma.user.findUnique({ where: { email: cleanEmail } });
     if (!user || user.role !== "ADMIN" || !(await bcrypt.compare(password, user.passwordHash))) {
+      recordAdminFail(ip);
       throw new HttpError(401, "Kredensial administrator tidak valid.");
     }
 
+    adminFailedAttempts.delete(ip);
     req.session.userId = user.id;
     await new Promise<void>((resolve, reject) => {
       req.session.save((err) => (err ? reject(err) : resolve()));

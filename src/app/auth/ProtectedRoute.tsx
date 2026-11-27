@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router";
 import { ROUTES } from "@/config";
 import { ScreenLoading } from "../components/ScreenState";
+import { NotFoundScreen } from "../screens/EndingScreen";
 import { useAuth } from "./AuthProvider";
 
 /**
@@ -22,16 +23,21 @@ export function ProtectedRoute({
   children: ReactNode;
   requires?: Requirement[];
 }) {
-  const { status, user, nextRoute } = useAuth();
+  const { status, user } = useAuth();
   const location = useLocation();
 
   if (status === "checking") return <ScreenLoading label="Memeriksa sesi" />;
-  if (status === "unauthenticated" || !user) {
-    const target = requires.includes("admin") ? ROUTES.adminLogin : ROUTES.login;
-    return <Navigate to={target} replace state={{ from: location.pathname }} />;
+
+  // Stealth guard: jangan bocorkan keberadaan /admin ke publik maupun akun siswa.
+  if (requires.includes("admin")) {
+    if (status !== "authenticated" || !user || user.role !== "ADMIN") {
+      return <NotFoundScreen />;
+    }
+    return <>{children}</>;
   }
-  if (requires.includes("admin") && user.role !== "ADMIN") {
-    return <Navigate to={nextRoute === "/admin" ? ROUTES.continueDefault : nextRoute} replace />;
+
+  if (status === "unauthenticated" || !user) {
+    return <Navigate to={ROUTES.login} replace state={{ from: location.pathname }} />;
   }
   const decided = Boolean(user.campusId) || user.campusUndecided;
   if ((requires.includes("campusDecision") || requires.includes("campus")) && !decided) {

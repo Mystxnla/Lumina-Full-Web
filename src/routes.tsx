@@ -1,4 +1,5 @@
 import { Outlet, ScrollRestoration, createBrowserRouter } from "react-router";
+import { ADMIN_PORTAL_SLUG } from "./config";
 import { LandingPage } from "./landing/LandingPage";
 import { ProtectedRoute } from "./app/auth/ProtectedRoute";
 import { AppLayout } from "./app/layouts/AppLayout";
@@ -153,7 +154,9 @@ export const router = createBrowserRouter(
                 </ProtectedRoute>
               ),
             },
-            { path: "admin/masuk", Component: AdminLoginScreen },
+            ...(ADMIN_PORTAL_SLUG
+              ? [{ path: ADMIN_PORTAL_SLUG, Component: AdminLoginScreen }]
+              : []),
             {
               path: "admin",
               element: (

@@ -1,11 +1,22 @@
 // Satu tempat untuk nama aplikasi dan konfigurasi.
 export const APP_NAME = "Lumina";
 
+const rawAdminSlug = (import.meta.env.VITE_ADMIN_PORTAL_SLUG as string | undefined)
+  ?.trim()
+  .replace(/^\/+|\/+$/g, "");
+
+/**
+ * Slug rahasia untuk halaman login Admin.
+ * Di production wajib diset lewat VITE_ADMIN_PORTAL_SLUG (di Vercel Env, tidak masuk GitHub).
+ * Di lokal dev memiliki fallback agar tetap bisa diakses tanpa setup tambahan.
+ */
+export const ADMIN_PORTAL_SLUG = rawAdminSlug || (import.meta.env.DEV ? "dev-ruang-admin" : "");
+
 export const ROUTES = {
   login: "/masuk",
   register: "/daftar",
   admin: "/admin",
-  adminLogin: "/admin/masuk",
+  adminLogin: ADMIN_PORTAL_SLUG ? `/${ADMIN_PORTAL_SLUG}` : "/",
   // Dipakai jika /api/auth/me tidak mengembalikan rute progres.
   continueDefault: "/peta",
   // Tujuan tombol "Pelajari lebih lanjut" di hero dan bagian penutup landing page.
