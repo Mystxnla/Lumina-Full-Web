@@ -185,13 +185,15 @@ function buildInitialStore(): MockAdminStore {
     name: c.name,
     short: c.short,
     city: c.city,
+    logoUrl: c.logoUrl ?? `/images/logos/${c.id}.png`,
     userCount: 0,
     majors: c.majors.map((m) => {
-      const meta = MAJOR_META[m.id] ?? { field: "teknologi", focus: "pu" };
+      const meta = MAJOR_META[m.id] ?? { faculty: "", field: "teknologi", focus: "pu" };
       return {
         id: m.id,
         campusId: c.id,
         name: m.name,
+        faculty: meta.faculty,
         field: meta.field,
         focusSubtest: meta.focus,
         userCount: 0,
@@ -730,6 +732,7 @@ export function createMockAdminApi(ctx: MockAdminContext): AdminApiMethods {
         name: input.name,
         short: input.short.toUpperCase(),
         city: input.city,
+        logoUrl: input.logoUrl?.trim() ? input.logoUrl.trim() : null,
         userCount: 0,
         majors: [],
       };
@@ -746,6 +749,9 @@ export function createMockAdminApi(ctx: MockAdminContext): AdminApiMethods {
       if (input.name !== undefined) c.name = input.name;
       if (input.short !== undefined) c.short = input.short.toUpperCase();
       if (input.city !== undefined) c.city = input.city;
+      if (input.logoUrl !== undefined) {
+        c.logoUrl = input.logoUrl?.trim() ? input.logoUrl.trim() : null;
+      }
       saveStore(store);
       return c;
     },
@@ -766,6 +772,7 @@ export function createMockAdminApi(ctx: MockAdminContext): AdminApiMethods {
         id: input.id || makeSlug(input.name, c.id),
         campusId: c.id,
         name: input.name,
+        faculty: input.faculty,
         field: input.field,
         focusSubtest: input.focusSubtest,
         userCount: 0,
@@ -782,6 +789,7 @@ export function createMockAdminApi(ctx: MockAdminContext): AdminApiMethods {
         const m = c.majors.find((x) => x.id === id);
         if (m) {
           if (input.name !== undefined) m.name = input.name;
+          if (input.faculty !== undefined) m.faculty = input.faculty;
           if (input.field !== undefined) m.field = input.field;
           if (input.focusSubtest !== undefined) m.focusSubtest = input.focusSubtest;
           saveStore(store);

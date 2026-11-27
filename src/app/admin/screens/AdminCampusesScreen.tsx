@@ -1,5 +1,7 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { api } from "../../api";
+import { campusLogoOf } from "../../components/PixelSprites";
+import { INTERESTS } from "../../data/campuses";
 import { useApi } from "../../hooks";
 import type { AdminCampus, AdminMajor } from "../../types";
 import {
@@ -17,6 +19,77 @@ import {
   EmptyState,
   QuietTag,
 } from "../components/AdminPrimitives";
+
+/** Resize uploaded logo image proportionally (max 256px) to a compact Data URL. */
+function readLogoAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    if (!file.type.startsWith("image/")) {
+      reject(new Error("File harus berupa gambar (PNG, JPG, WebP, atau SVG)."));
+      return;
+    }
+    if (file.size > 4 * 1024 * 1024) {
+      reject(new Error("Ukuran file maksimal 4 MB."));
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Gagal membaca file gambar."));
+    reader.onload = () => {
+      const rawUrl = String(reader.result ?? "");
+      if (file.type === "image/svg+xml") {
+        resolve(rawUrl);
+        return;
+      }
+      const img = new Image();
+      img.onerror = () => reject(new Error("Gambar tidak valid."));
+      img.onload = () => {
+        const maxSide = 256;
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(rawUrl);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/png"));
+      };
+      img.src = rawUrl;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function CampusLogoThumb({
+  campus,
+  size = "sm",
+}: {
+  campus: Pick<AdminCampus, "id" | "short" | "logoUrl">;
+  size?: "sm" | "md";
+}) {
+  const src = campus.logoUrl || campusLogoOf(campus.id);
+  const dim = size === "md" ? "size-11 p-1.5" : "size-8 p-1";
+
+  return (
+    <span
+      className={`grid shrink-0 place-items-center overflow-hidden rounded-lg border border-[#e6e0d4] bg-white ${dim}`}
+    >
+      {src ? (
+        <img src={src} alt="" className="h-full w-full object-contain" />
+      ) : (
+        <span className="text-xs font-semibold text-[#5f6778]">{campus.short.slice(0, 4)}</span>
+      )}
+    </span>
+  );
+}
+
+const FIELD_LABEL: Record<string, string> = Object.fromEntries(
+  INTERESTS.map((i) => [i.id, i.label]),
+);
 
 export function AdminCampusesScreen() {
   const campusesApi = useApi(() => api.adminListCampuses(), []);
@@ -54,6 +127,9 @@ export function AdminCampusesScreen() {
   const [cName, setCName] = useState("");
   const [cShort, setCShort] = useState("");
   const [cCity, setCCity] = useState("");
+  const [cLogoUrl, setCLogoUrl] = useState("");
+  const [logoError, setLogoError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Major modal
   const [majorModal, setMajorModal] = useState<{
@@ -63,6 +139,7 @@ export function AdminCampusesScreen() {
     item?: AdminMajor;
   } | null>(null);
   const [mName, setMName] = useState("");
+  const [mFaculty, setMFaculty] = useState("");
   const [mField, setMField] = useState("teknologi");
   const [mFocus, setMFocus] = useState("pu");
 
@@ -74,6 +151,8 @@ export function AdminCampusesScreen() {
     setCName("");
     setCShort("");
     setCCity("");
+    setCLogoUrl("");
+    setLogoError(null);
     setCampusModal({ mode: "create" });
   };
 
@@ -81,7 +160,22 @@ export function AdminCampusesScreen() {
     setCName(c.name);
     setCShort(c.short);
     setCCity(c.city);
+    setCLogoUrl(c.logoUrl ?? campusLogoOf(c.id) ?? "");
+    setLogoError(null);
     setCampusModal({ mode: "edit", item: c });
+  };
+
+  const handleLogoFile = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setLogoError(null);
+    try {
+      const dataUrl = await readLogoAsDataUrl(file);
+      setCLogoUrl(dataUrl);
+    } catch (err) {
+      setLogoError(err instanceof Error ? err.message : "Gagal memproses gambar.");
+    }
   };
 
   const saveCampus = async (e: FormEvent) => {
@@ -89,15 +183,17 @@ export function AdminCampusesScreen() {
     if (!campusModal) return;
     setSaving(true);
     try {
+      const payload = {
+        name: cName,
+        short: cShort,
+        city: cCity,
+        logoUrl: cLogoUrl.trim() ? cLogoUrl.trim() : null,
+      };
       if (campusModal.mode === "create") {
-        await api.adminCreateCampus({ name: cName, short: cShort, city: cCity });
+        await api.adminCreateCampus(payload);
         notify(`Kampus "${cName}" ditambahkan`);
       } else if (campusModal.item) {
-        await api.adminUpdateCampus(campusModal.item.id, {
-          name: cName,
-          short: cShort,
-          city: cCity,
-        });
+        await api.adminUpdateCampus(campusModal.item.id, payload);
         notify(`Kampus "${cName}" diperbarui`);
       }
       setCampusModal(null);
@@ -111,6 +207,7 @@ export function AdminCampusesScreen() {
 
   const openCreateMajor = (c: AdminCampus) => {
     setMName("");
+    setMFaculty("");
     setMField("teknologi");
     setMFocus("pu");
     setMajorModal({ mode: "create", campusId: c.id, campusName: c.name });
@@ -118,6 +215,7 @@ export function AdminCampusesScreen() {
 
   const openEditMajor = (c: AdminCampus, m: AdminMajor) => {
     setMName(m.name);
+    setMFaculty(m.faculty ?? "");
     setMField(m.field);
     setMFocus(m.focusSubtest);
     setMajorModal({ mode: "edit", campusId: c.id, campusName: c.name, item: m });
@@ -132,6 +230,7 @@ export function AdminCampusesScreen() {
         await api.adminCreateMajor({
           campusId: majorModal.campusId,
           name: mName,
+          faculty: mFaculty,
           field: mField,
           focusSubtest: mFocus,
         });
@@ -139,6 +238,7 @@ export function AdminCampusesScreen() {
       } else if (majorModal.item) {
         await api.adminUpdateMajor(majorModal.item.id, {
           name: mName,
+          faculty: mFaculty,
           field: mField,
           focusSubtest: mFocus,
         });
@@ -157,7 +257,7 @@ export function AdminCampusesScreen() {
     <div>
       <AdminPageHeader
         title="Kampus & Jurusan"
-        description="Pilih kampus di kiri untuk mengelola daftar program studi"
+        description="Pilih kampus di kiri untuk mengelola logo, fakultas, dan daftar program studi"
         actions={
           <AdminButton onClick={openCreateCampus}>
             <AdminIconPlus /> Tambah kampus
@@ -193,12 +293,13 @@ export function AdminCampusesScreen() {
                       <button
                         type="button"
                         onClick={() => setSelectedId(c.id)}
-                        className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors ${
+                        className={`flex w-full items-center gap-3 px-4 py-3 text-left transition-colors ${
                           active ? "bg-[#f6f1e6]" : "hover:bg-[#faf8f4]"
                         }`}
                       >
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
+                        <CampusLogoThumb campus={c} size="sm" />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5">
                             <span
                               className={`text-xs font-semibold ${
                                 active ? "text-[#85621e]" : "text-[#5f6778]"
@@ -230,11 +331,17 @@ export function AdminCampusesScreen() {
             {activeCampus ? (
               <>
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#ece7dc] px-5 py-4">
-                  <div>
-                    <h2 className="text-base font-semibold text-[#1f2636]">{activeCampus.name}</h2>
-                    <p className="mt-0.5 text-xs text-[#7b8394]">
-                      {activeCampus.short} · {activeCampus.city} · {activeCampus.userCount} peminat
-                    </p>
+                  <div className="flex items-center gap-3">
+                    <CampusLogoThumb campus={activeCampus} size="md" />
+                    <div>
+                      <h2 className="text-base font-semibold text-[#1f2636]">
+                        {activeCampus.name}
+                      </h2>
+                      <p className="mt-0.5 text-xs text-[#7b8394]">
+                        {activeCampus.short} · {activeCampus.city} · {activeCampus.userCount}{" "}
+                        peminat
+                      </p>
+                    </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <AdminButton
@@ -275,7 +382,8 @@ export function AdminCampusesScreen() {
                       <thead>
                         <tr className="border-b border-[#ece7dc] bg-[#faf8f4] text-xs font-medium text-[#5f6778]">
                           <th className="px-5 py-2.5">Program studi</th>
-                          <th className="px-3 py-2.5">Bidang</th>
+                          <th className="px-3 py-2.5">Fakultas</th>
+                          <th className="px-3 py-2.5">Bidang minat</th>
                           <th className="px-3 py-2.5">Fokus</th>
                           <th className="px-3 py-2.5 text-right">Siswa</th>
                           <th className="px-5 py-2.5 text-right">Aksi</th>
@@ -285,8 +393,11 @@ export function AdminCampusesScreen() {
                         {activeCampus.majors.map((m) => (
                           <tr key={m.id} className="hover:bg-[#faf8f4]">
                             <td className="px-5 py-3 font-medium text-[#1f2636]">{m.name}</td>
-                            <td className="px-3 py-3 text-xs text-[#4a5366] capitalize">
-                              {m.field}
+                            <td className="px-3 py-3 text-xs font-medium text-[#3b4255]">
+                              {m.faculty || "—"}
+                            </td>
+                            <td className="px-3 py-3 text-xs text-[#5f6778]">
+                              {FIELD_LABEL[m.field] ?? m.field}
                             </td>
                             <td className="px-3 py-3">
                               <QuietTag tone="gold">{m.focusSubtest.toUpperCase()}</QuietTag>
@@ -294,7 +405,7 @@ export function AdminCampusesScreen() {
                             <td className="px-3 py-3 text-right text-xs text-[#4a5366] tabular-nums">
                               {m.userCount}
                             </td>
-                            <td className="px-5 py-3 text-right">
+                            <td className="px-5 py-3 text-right whitespace-nowrap">
                               <div className="inline-flex gap-1.5">
                                 <AdminButton
                                   variant="ghost"
@@ -322,20 +433,90 @@ export function AdminCampusesScreen() {
               </>
             ) : (
               <div className="p-6">
-                <EmptyState title="Pilih kampus" description="Pilih salah satu kampus di daftar kiri" />
+                <EmptyState
+                  title="Pilih kampus"
+                  description="Pilih salah satu kampus di daftar kiri"
+                />
               </div>
             )}
           </AdminPanel>
         </div>
       )}
 
-      {/* Campus Modal */}
+      {/* Campus Modal (with Logo Upload / URL + Live Preview) */}
       <AdminModal
         open={campusModal !== null}
         onClose={() => setCampusModal(null)}
         title={campusModal?.mode === "edit" ? "Edit kampus" : "Tambah kampus"}
       >
         <form onSubmit={saveCampus} className="space-y-4">
+          {/* Logo picker */}
+          <div>
+            <p className="mb-1.5 text-xs font-medium text-[#3b4255]">Logo universitas</p>
+            <div className="flex items-center gap-3.5 rounded-lg border border-[#ece7dc] bg-[#faf8f4] p-3">
+              <div className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-lg border border-[#e6e0d4] bg-white p-1.5">
+                {cLogoUrl ? (
+                  <img
+                    src={cLogoUrl}
+                    alt="Preview logo"
+                    className="h-full w-full object-contain"
+                  />
+                ) : (
+                  <span className="text-xs font-semibold text-[#8d94a3]">
+                    {cShort.trim().slice(0, 4).toUpperCase() || "Logo"}
+                  </span>
+                )}
+              </div>
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="flex flex-wrap gap-2">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                    onChange={(e) => void handleLogoFile(e)}
+                    className="hidden"
+                  />
+                  <AdminButton
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    Upload gambar
+                  </AdminButton>
+                  {cLogoUrl && (
+                    <AdminButton
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setCLogoUrl("");
+                        setLogoError(null);
+                      }}
+                    >
+                      Hapus logo
+                    </AdminButton>
+                  )}
+                </div>
+                <p className="text-xs text-[#7b8394]">PNG, JPG, WebP, atau SVG (maks. 4 MB)</p>
+              </div>
+            </div>
+            {logoError && <p className="mt-1 text-xs text-[#b43c35]">{logoError}</p>}
+          </div>
+
+          <AdminInput
+            label="Atau tempel URL logo (opsional)"
+            value={cLogoUrl.startsWith("data:") ? "" : cLogoUrl}
+            onChange={(e) => {
+              setLogoError(null);
+              setCLogoUrl(e.target.value);
+            }}
+            placeholder="https://... atau /images/logos/itb.png"
+            hint={
+              cLogoUrl.startsWith("data:")
+                ? "Logo diambil dari file yang di-upload. Ketik URL jika ingin menggantinya."
+                : undefined
+            }
+          />
+
           <AdminInput
             label="Nama kampus"
             value={cName}
@@ -343,6 +524,7 @@ export function AdminCampusesScreen() {
             placeholder="Institut Teknologi Bandung"
             required
           />
+
           <div className="grid gap-3 sm:grid-cols-2">
             <AdminInput
               label="Singkatan"
@@ -359,6 +541,7 @@ export function AdminCampusesScreen() {
               required
             />
           </div>
+
           <div className="flex justify-end gap-2 pt-2">
             <AdminButton variant="secondary" onClick={() => setCampusModal(null)}>
               Batal
@@ -370,7 +553,7 @@ export function AdminCampusesScreen() {
         </form>
       </AdminModal>
 
-      {/* Major Modal */}
+      {/* Major Modal (with Fakultas + Bidang minat for AI + Fokus subtes) */}
       <AdminModal
         open={majorModal !== null}
         onClose={() => setMajorModal(null)}
@@ -385,18 +568,26 @@ export function AdminCampusesScreen() {
             placeholder="Teknik Informatika"
             required
           />
+
+          <AdminInput
+            label="Fakultas"
+            value={mFaculty}
+            onChange={(e) => setMFaculty(e.target.value)}
+            placeholder="STEI, Fasilkom, Fakultas Kedokteran, dll."
+            required
+          />
+
           <div className="grid gap-3 sm:grid-cols-2">
             <AdminSelect
-              label="Bidang minat"
+              label="Bidang minat (rekomendasi AI)"
               value={mField}
               onChange={(e) => setMField(e.target.value)}
             >
-              <option value="teknologi">Teknologi</option>
-              <option value="kesehatan">Kesehatan</option>
-              <option value="bisnis">Bisnis & Ekonomi</option>
-              <option value="sosial">Sosial & Hukum</option>
-              <option value="sains">Sains & Riset</option>
-              <option value="desain">Desain & Seni</option>
+              {INTERESTS.map((it) => (
+                <option key={it.id} value={it.id}>
+                  {it.label}
+                </option>
+              ))}
             </AdminSelect>
             <AdminSelect
               label="Fokus subtes"
@@ -409,6 +600,7 @@ export function AdminCampusesScreen() {
               <option value="pm">PM (Penalaran Matematika)</option>
             </AdminSelect>
           </div>
+
           <div className="flex justify-end gap-2 pt-2">
             <AdminButton variant="secondary" onClick={() => setMajorModal(null)}>
               Batal

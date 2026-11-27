@@ -680,11 +680,13 @@ router.get("/campuses", async (_req, res, next) => {
         name: c.name,
         short: c.short,
         city: c.city,
+        logoUrl: c.logoUrl,
         userCount: c._count.users,
         majors: c.majors.map((m) => ({
           id: m.id,
           campusId: m.campusId,
           name: m.name,
+          faculty: m.faculty,
           field: m.field,
           focusSubtest: m.focusSubtest,
           userCount: m._count.users,
@@ -701,6 +703,7 @@ const campusCreateSchema = z.object({
   name: z.string().trim().min(2, "Nama kampus wajib diisi.").max(140),
   short: z.string().trim().min(2, "Singkatan wajib diisi.").max(20),
   city: z.string().trim().min(2, "Kota wajib diisi.").max(80),
+  logoUrl: z.string().trim().max(1_500_000).nullable().optional(),
 });
 
 const campusUpdateSchema = campusCreateSchema.omit({ id: true }).partial();
@@ -714,6 +717,7 @@ router.post("/campuses", async (req, res, next) => {
         name: data.name,
         short: data.short.toUpperCase(),
         city: data.city,
+        logoUrl: data.logoUrl?.trim() ? data.logoUrl.trim() : null,
       },
     });
     res.status(201).json(created);
@@ -731,6 +735,9 @@ router.patch("/campuses/:id", async (req, res, next) => {
         ...(data.name !== undefined ? { name: data.name } : {}),
         ...(data.short !== undefined ? { short: data.short.toUpperCase() } : {}),
         ...(data.city !== undefined ? { city: data.city } : {}),
+        ...(data.logoUrl !== undefined
+          ? { logoUrl: data.logoUrl?.trim() ? data.logoUrl.trim() : null }
+          : {}),
       },
     });
     res.json(updated);
@@ -752,6 +759,7 @@ const majorCreateSchema = z.object({
   id: slugId.optional(),
   campusId: z.string().trim().min(1, "Kampus wajib dipilih."),
   name: z.string().trim().min(2, "Nama jurusan wajib diisi.").max(140),
+  faculty: z.string().trim().max(120).default(""),
   field: z.string().trim().min(2, "Bidang wajib diisi.").max(60),
   focusSubtest: z.string().trim().min(1, "Fokus subtes wajib diisi.").max(30),
 });
@@ -766,6 +774,7 @@ router.post("/majors", async (req, res, next) => {
         id: data.id || makeSlug(data.name, data.campusId),
         campusId: data.campusId,
         name: data.name,
+        faculty: data.faculty,
         field: data.field,
         focusSubtest: data.focusSubtest,
       },

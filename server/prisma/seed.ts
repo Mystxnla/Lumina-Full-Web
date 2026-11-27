@@ -84,17 +84,31 @@ async function main() {
 
   // 1. Campuses & Majors
   for (const c of CAMPUSES) {
+    const logoUrl = c.logoUrl ?? `/images/logos/${c.id}.png`;
     await prisma.campus.upsert({
       where: { id: c.id },
-      update: { name: c.name, short: c.short, city: c.city },
-      create: { id: c.id, name: c.name, short: c.short, city: c.city },
+      update: { name: c.name, short: c.short, city: c.city, logoUrl },
+      create: { id: c.id, name: c.name, short: c.short, city: c.city, logoUrl },
     });
     for (const m of c.majors) {
-      const meta = MAJOR_META[m.id] ?? { field: "teknologi", focus: "pu" };
+      const meta = MAJOR_META[m.id] ?? { faculty: "", field: "teknologi", focus: "pu" };
       await prisma.major.upsert({
         where: { id: m.id },
-        update: { campusId: c.id, name: m.name, field: meta.field, focusSubtest: meta.focus },
-        create: { id: m.id, campusId: c.id, name: m.name, field: meta.field, focusSubtest: meta.focus },
+        update: {
+          campusId: c.id,
+          name: m.name,
+          faculty: meta.faculty,
+          field: meta.field,
+          focusSubtest: meta.focus,
+        },
+        create: {
+          id: m.id,
+          campusId: c.id,
+          name: m.name,
+          faculty: meta.faculty,
+          field: meta.field,
+          focusSubtest: meta.focus,
+        },
       });
     }
   }

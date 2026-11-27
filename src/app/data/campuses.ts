@@ -95,23 +95,26 @@ export const INTERESTS = [
  * Bidang setiap jurusan dan subtes yang paling banyak dipakai.
  * Dipakai server tiruan untuk meniru rekomendasi dari LLM.
  */
-export const MAJOR_META: Record<string, { field: string; focus: "pu" | "pbm" | "pk" | "pm" }> = {
-  "ui-ilkom": { field: "teknologi", focus: "pu" },
-  "ui-psi": { field: "kesehatan", focus: "pbm" },
-  "ui-komun": { field: "komunikasi", focus: "pbm" },
-  "itb-if": { field: "teknologi", focus: "pk" },
-  "itb-dkv": { field: "desain", focus: "pbm" },
-  "itb-sipil": { field: "desain", focus: "pk" },
-  "ugm-kedok": { field: "kesehatan", focus: "pu" },
-  "ugm-hukum": { field: "sosial", focus: "pbm" },
-  "ugm-ilkom": { field: "teknologi", focus: "pm" },
-  "its-if": { field: "teknologi", focus: "pm" },
-  "its-si": { field: "bisnis", focus: "pk" },
-  "unair-farm": { field: "kesehatan", focus: "pu" },
-  "unair-psi": { field: "kesehatan", focus: "pbm" },
-  "unpad-hi": { field: "sosial", focus: "pbm" },
-  "unpad-komun": { field: "komunikasi", focus: "pbm" },
-  "ipb-ilkom": { field: "teknologi", focus: "pk" },
-  "ipb-pangan": { field: "kesehatan", focus: "pu" },
-  "ipb-agri": { field: "bisnis", focus: "pm" },
+export const MAJOR_META: Record<
+  string,
+  { faculty: string; field: string; focus: "pu" | "pbm" | "pk" | "pm" }
+> = {
+  "ui-ilkom": { faculty: "Fasilkom", field: "teknologi", focus: "pu" },
+  "ui-psi": { faculty: "FPsi", field: "kesehatan", focus: "pbm" },
+  "ui-komun": { faculty: "FISIP", field: "komunikasi", focus: "pbm" },
+  "itb-if": { faculty: "STEI", field: "teknologi", focus: "pk" },
+  "itb-dkv": { faculty: "FSRD", field: "desain", focus: "pbm" },
+  "itb-sipil": { faculty: "FTSL", field: "desain", focus: "pk" },
+  "ugm-kedok": { faculty: "FKKMK", field: "kesehatan", focus: "pu" },
+  "ugm-hukum": { faculty: "FH", field: "sosial", focus: "pbm" },
+  "ugm-ilkom": { faculty: "FMIPA", field: "teknologi", focus: "pm" },
+  "its-if": { faculty: "FTEIC", field: "teknologi", focus: "pm" },
+  "its-si": { faculty: "FTEIC", field: "bisnis", focus: "pk" },
+  "unair-farm": { faculty: "FF", field: "kesehatan", focus: "pu" },
+  "unair-psi": { faculty: "FPsi", field: "kesehatan", focus: "pbm" },
+  "unpad-hi": { faculty: "FISIP", field: "sosial", focus: "pbm" },
+  "unpad-komun": { faculty: "Fikom", field: "komunikasi", focus: "pbm" },
+  "ipb-ilkom": { faculty: "FMIPA", field: "teknologi", focus: "pk" },
+  "ipb-pangan": { faculty: "Fateta", field: "kesehatan", focus: "pu" },
+  "ipb-agri": { faculty: "FEM", field: "bisnis", focus: "pm" },
 };

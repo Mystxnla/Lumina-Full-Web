@@ -22,7 +22,9 @@ const recommendSchema = z.object({
 router.get("/campuses", requireAuth, async (_req, res, next) => {
   try {
     const campuses = await prisma.campus.findMany({
-      include: { majors: { select: { id: true, name: true }, orderBy: { id: "asc" } } },
+      include: {
+        majors: { select: { id: true, name: true, faculty: true }, orderBy: { id: "asc" } },
+      },
       orderBy: { id: "asc" },
     });
     res.json({ campuses, source: CAMPUS_SOURCE });

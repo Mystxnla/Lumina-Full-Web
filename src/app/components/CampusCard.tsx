@@ -13,7 +13,7 @@ export function CampusCard({
   selected: boolean;
   onSelect: () => void;
 }) {
-  const logoSrc = campusLogoOf(campus.id);
+  const logoSrc = campus.logoUrl || campusLogoOf(campus.id);
   return (
     <button
       type="button"

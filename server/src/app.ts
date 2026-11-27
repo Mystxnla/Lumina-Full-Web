@@ -27,7 +27,7 @@ export function createApp() {
       credentials: true,
     }),
   );
-  app.use(express.json({ limit: "256kb" }));
+  app.use(express.json({ limit: "2mb" }));
 
   const sessionStore = process.env.DATABASE_URL
     ? new PgSession({

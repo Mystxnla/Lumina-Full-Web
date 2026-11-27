@@ -69,12 +69,14 @@ export type AdminCampusInput = {
   name: string;
   short: string;
   city: string;
+  logoUrl?: string | null;
 };
 
 export type AdminMajorInput = {
   id?: string;
   campusId: string;
   name: string;
+  faculty: string;
   field: string;
   focusSubtest: string;
 };

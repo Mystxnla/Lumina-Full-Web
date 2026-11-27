@@ -34,8 +34,15 @@ export type User = {
 
 export type MeResponse = { user: User; nextRoute: string };
 
-export type Major = { id: string; name: string };
-export type Campus = { id: string; name: string; short: string; city: string; majors: Major[] };
+export type Major = { id: string; name: string; faculty?: string };
+export type Campus = {
+  id: string;
+  name: string;
+  short: string;
+  city: string;
+  logoUrl?: string | null;
+  majors: Major[];
+};
 export type CampusesResponse = { campuses: Campus[]; source: string };
 
 export type DiagnosticResponse = { questions: Question[] };
@@ -318,6 +325,7 @@ export type AdminMajor = {
   id: string;
   campusId: string;
   name: string;
+  faculty: string;
   field: string;
   focusSubtest: string;
   userCount: number;
@@ -328,6 +336,7 @@ export type AdminCampus = {
   name: string;
   short: string;
   city: string;
+  logoUrl: string | null;
   userCount: number;
   majors: AdminMajor[];
 };

@@ -39,10 +39,11 @@ model User {
 }
 
 model Campus {
-  id     String  @id
-  name   String
-  short  String
-  city   String
+  id      String  @id
+  name    String
+  short   String
+  city    String
+  logoUrl String?
 
   majors Major[]
   users  User[]
@@ -52,6 +53,7 @@ model Major {
   id           String @id
   campusId     String
   name         String
+  faculty      String @default("")
   field        String
   focusSubtest String
 
