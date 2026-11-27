@@ -8,6 +8,7 @@ import adminRoutes from "./routes/admin.js";
 import authRoutes from "./routes/auth.js";
 import campusRoutes from "./routes/campus.js";
 import chapterRoutes from "./routes/chapters.js";
+import chatRoutes from "./routes/chat.js";
 import diagnosticRoutes from "./routes/diagnostic.js";
 import journeyRoutes from "./routes/journey.js";
 
@@ -63,6 +64,7 @@ export function createApp() {
   app.use("/api/diagnostic", diagnosticRoutes);
   app.use("/api", journeyRoutes);
   app.use("/api", chapterRoutes);
+  app.use("/api/chat", chatRoutes);
 
   app.use("/api", (_req, res) => {
     res.status(404).json({ message: "Endpoint tidak ditemukan." });

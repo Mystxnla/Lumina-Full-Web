@@ -4,6 +4,7 @@ import { z } from "zod";
 import { prisma } from "../lib/prisma.js";
 import { HttpError } from "../middleware/errorHandler.js";
 import { requireAdmin, requireAuth } from "../middleware/requireAuth.js";
+import { getAiStatus, testAiConnection } from "../services/ai.js";
 
 const router = Router();
 router.use(requireAuth, requireAdmin);
@@ -802,6 +803,21 @@ router.delete("/majors/:id", async (req, res, next) => {
   try {
     await prisma.major.delete({ where: { id: req.params.id } });
     res.status(204).end();
+  } catch (err) {
+    next(err);
+  }
+});
+
+/* ============================================================================
+ * 6. AI (GEMINI) STATUS & TEST
+ * ==========================================================================*/
+router.get("/ai/status", (_req, res) => {
+  res.json(getAiStatus());
+});
+
+router.post("/ai/test", async (_req, res, next) => {
+  try {
+    res.json(await testAiConnection());
   } catch (err) {
     next(err);
   }

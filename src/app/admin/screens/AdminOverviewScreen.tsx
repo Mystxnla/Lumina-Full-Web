@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { Link } from "react-router";
 import { api } from "../../api";
 import { useApi } from "../../hooks";
+import type { AdminAiTestResult } from "../../types";
 import {
   AdminButton,
   AdminPageHeader,
@@ -12,6 +14,27 @@ import {
 
 export function AdminOverviewScreen() {
   const overview = useApi(() => api.adminGetOverview(), []);
+  const aiStatus = useApi(() => api.adminGetAiStatus(), []);
+  const [testingAi, setTestingAi] = useState(false);
+  const [aiTest, setAiTest] = useState<AdminAiTestResult | null>(null);
+
+  const runAiTest = async () => {
+    setTestingAi(true);
+    try {
+      const res = await api.adminTestAi();
+      setAiTest(res);
+      aiStatus.reload();
+    } catch (err) {
+      setAiTest({
+        ok: false,
+        model: aiStatus.data?.model ?? "gemini",
+        latencyMs: 0,
+        error: err instanceof Error ? err.message : "Gagal mengetes koneksi Gemini.",
+      });
+    } finally {
+      setTestingAi(false);
+    }
+  };
 
   if (overview.loading && !overview.data) {
     return (
@@ -87,6 +110,38 @@ export function AdminOverviewScreen() {
           </div>
         ))}
       </AdminPanel>
+
+      {/* Compact AI (Gemini) Status Bar */}
+      {aiStatus.data && (
+        <AdminPanel className="mt-4 flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+            <span className="font-semibold text-[#1f2636]">Layanan AI</span>
+            <StatusDot
+              tone={aiStatus.data.configured ? "success" : "gold"}
+              label={
+                aiStatus.data.configured
+                  ? `Aktif · ${aiStatus.data.model}`
+                  : "Mode fallback · API key belum diisi"
+              }
+            />
+            <span className="text-[#7b8394] tabular-nums">
+              {aiStatus.data.keyCount} key · {aiStatus.data.xrayCacheSize} cache X-Ray
+            </span>
+            {aiTest && (
+              <span
+                className={`font-medium ${aiTest.ok ? "text-[#17565f]" : "text-[#b43c35]"}`}
+              >
+                {aiTest.ok
+                  ? `Terhubung (${aiTest.latencyMs} ms)`
+                  : `Gagal: ${aiTest.error ?? "tidak diketahui"}`}
+              </span>
+            )}
+          </div>
+          <AdminButton variant="secondary" size="sm" disabled={testingAi} onClick={runAiTest}>
+            {testingAi ? "Menguji..." : "Uji koneksi"}
+          </AdminButton>
+        </AdminPanel>
+      )}
 
       {/* Asymmetric 7/5 content grid */}
       <div className="mt-6 grid gap-6 lg:grid-cols-12">

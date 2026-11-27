@@ -46,6 +46,7 @@ export const httpApi: LuminaApi = {
     request("POST", `/api/chapters/${id}/stage/submit`, { stage, answers }),
   xray: (questionId, chosen) => request("POST", "/api/xray", { questionId, chosen }),
   getEnding: () => request("GET", "/api/ending"),
+  chat: (message, history = []) => request("POST", "/api/chat", { message, history }),
 
   // Admin Panel APIs
   adminGetOverview: () => request("GET", "/api/admin/overview"),
@@ -96,4 +97,7 @@ export const httpApi: LuminaApi = {
   adminCreateMajor: (input) => request("POST", "/api/admin/majors", input),
   adminUpdateMajor: (id, input) => request("PATCH", `/api/admin/majors/${id}`, input),
   adminDeleteMajor: (id) => request("DELETE", `/api/admin/majors/${id}`),
+
+  adminGetAiStatus: () => request("GET", "/api/admin/ai/status"),
+  adminTestAi: () => request("POST", "/api/admin/ai/test"),
 };

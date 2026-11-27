@@ -191,6 +191,17 @@ export type RecommendResponse = {
   source: "ai" | "fallback";
 };
 
+export type ChatMessage = {
+  role: "user" | "assistant";
+  content: string;
+};
+
+export type ChatResponse = {
+  reply: string;
+  inScope: boolean;
+  source: "ai" | "fallback";
+};
+
 /* ============================================================================
  * Admin Panel DTOs
  * ==========================================================================*/
@@ -339,4 +350,19 @@ export type AdminCampus = {
   logoUrl: string | null;
   userCount: number;
   majors: AdminMajor[];
+};
+
+export type AdminAiStatus = {
+  configured: boolean;
+  keyCount: number;
+  model: string;
+  xrayCacheSize: number;
+};
+
+export type AdminAiTestResult = {
+  ok: boolean;
+  model: string;
+  latencyMs: number;
+  sample?: string;
+  error?: string;
 };

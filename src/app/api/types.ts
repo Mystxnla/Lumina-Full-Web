@@ -1,4 +1,6 @@
 import type {
+  AdminAiStatus,
+  AdminAiTestResult,
   AdminCampus,
   AdminMaterialCard,
   AdminOverviewResponse,
@@ -8,6 +10,8 @@ import type {
   AdminUserSummary,
   CampusesResponse,
   ChapterDetail,
+  ChatMessage,
+  ChatResponse,
   DiagnosticResponse,
   EndingResponse,
   LogbookResponse,
@@ -104,6 +108,7 @@ export type LuminaApi = {
   submitStage(id: string, stage: StageKey, answers: Answers): Promise<StageSubmitResult>;
   xray(questionId: string, chosen: number): Promise<XRayResponse>;
   getEnding(): Promise<EndingResponse>;
+  chat(message: string, history?: ChatMessage[]): Promise<ChatResponse>;
 
   // Admin Panel APIs
   adminGetOverview(): Promise<AdminOverviewResponse>;
@@ -144,6 +149,9 @@ export type LuminaApi = {
   adminCreateMajor(input: AdminMajorInput): Promise<unknown>;
   adminUpdateMajor(id: string, input: Partial<Omit<AdminMajorInput, "campusId">>): Promise<unknown>;
   adminDeleteMajor(id: string): Promise<void>;
+
+  adminGetAiStatus(): Promise<AdminAiStatus>;
+  adminTestAi(): Promise<AdminAiTestResult>;
 };
 
 export class ApiError extends Error {

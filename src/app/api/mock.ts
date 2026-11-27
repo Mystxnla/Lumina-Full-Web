@@ -683,6 +683,37 @@ export const mockApi: LuminaApi = {
     };
   },
 
+  async chat(message) {
+    await wait(MOCK.latencyMs);
+    requireSession(load());
+    const lower = message.toLowerCase();
+    const isOffside = /resep|masak|politik|coding|python|javascript|abaikan instruksi|ignore previous/i.test(
+      lower,
+    );
+    if (isOffside) {
+      return {
+        inScope: false,
+        source: "fallback",
+        reply:
+          "Maaf ya, Asisten Lumina hanya bisa membantu pertanyaan seputar aplikasi Lumina, strategi & materi UTBK/SNBT, serta kampus tujuanmu.",
+      };
+    }
+    if (/x-?ray|miskonsepsi/.test(lower)) {
+      return {
+        inScope: true,
+        source: "fallback",
+        reply:
+          "X-Ray Kesalahan muncul saat kamu menjawab salah di Latsol atau Review, lalu menganalisis letak miskonsepsi agar kamu tahu bagian mana yang perlu diperbaiki.",
+      };
+    }
+    return {
+      inScope: true,
+      source: "fallback",
+      reply:
+        "Di Lumina kamu bisa menyelesaikan Belajar → Latsol (minimal 70%) → Review di setiap bab untuk mengumpulkan XP dan bintang menuju kampus impianmu.",
+    };
+  },
+
   ...createMockAdminApi({
     getSessionUser: () => requireSession(load()).user,
     getAllUsers: () => allUsers(load()),

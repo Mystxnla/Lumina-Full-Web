@@ -270,6 +270,8 @@ type AdminApiMethods = Pick<
   | "adminCreateMajor"
   | "adminUpdateMajor"
   | "adminDeleteMajor"
+  | "adminGetAiStatus"
+  | "adminTestAi"
 >;
 
 export function createMockAdminApi(ctx: MockAdminContext): AdminApiMethods {
@@ -806,6 +808,28 @@ export function createMockAdminApi(ctx: MockAdminContext): AdminApiMethods {
         c.majors = c.majors.filter((x) => x.id !== id);
       }
       saveStore(store);
+    },
+
+    async adminGetAiStatus() {
+      await ctx.wait(ctx.latencyMs);
+      requireAdmin();
+      return {
+        configured: false,
+        keyCount: 0,
+        model: "mock-mode",
+        xrayCacheSize: 0,
+      };
+    },
+
+    async adminTestAi() {
+      await ctx.wait(ctx.latencyMs);
+      requireAdmin();
+      return {
+        ok: false,
+        model: "mock-mode",
+        latencyMs: ctx.latencyMs,
+        error: "Mode mock aktif. Matikan VITE_USE_MOCK untuk menguji Gemini di backend.",
+      };
     },
   };
 }

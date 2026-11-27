@@ -16,6 +16,7 @@ import {
 } from "@/lumina-ui";
 import { ViewSwitch } from "@/shared/ViewSwitch";
 import { TOUR_STORAGE_KEY, TourGuide } from "../components/TourGuide";
+import { LuminaChatWidget } from "../components/LuminaChatWidget";
 import { api } from "../api";
 import { useAuth } from "../auth/AuthProvider";
 import { useApi } from "../hooks";
@@ -367,6 +368,7 @@ export function ShellLayout() {
       </main>
 
       <TourGuide open={tourOpen} onClose={() => setTourOpen(false)} />
+      <LuminaChatWidget />
 
       <Dialog
         open={askLogout}
