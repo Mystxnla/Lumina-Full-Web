@@ -19,11 +19,12 @@ import { TryoutExamScreen } from "./app/screens/TryoutExamScreen";
 import { TryoutLobbyScreen } from "./app/screens/TryoutLobbyScreen";
 import { WeaknessScreen } from "./app/screens/WeaknessScreen";
 import { AdminLayout } from "./app/admin/AdminLayout";
-import { AdminOverviewScreen } from "./app/admin/screens/AdminOverviewScreen";
-import { AdminUsersScreen } from "./app/admin/screens/AdminUsersScreen";
-import { AdminCurriculumScreen } from "./app/admin/screens/AdminCurriculumScreen";
-import { AdminQuestionsScreen } from "./app/admin/screens/AdminQuestionsScreen";
 import { AdminCampusesScreen } from "./app/admin/screens/AdminCampusesScreen";
+import { AdminCurriculumScreen } from "./app/admin/screens/AdminCurriculumScreen";
+import { AdminLoginScreen } from "./app/admin/screens/AdminLoginScreen";
+import { AdminOverviewScreen } from "./app/admin/screens/AdminOverviewScreen";
+import { AdminQuestionsScreen } from "./app/admin/screens/AdminQuestionsScreen";
+import { AdminUsersScreen } from "./app/admin/screens/AdminUsersScreen";
 
 function Root() {
   return (
@@ -152,6 +153,7 @@ export const router = createBrowserRouter(
                 </ProtectedRoute>
               ),
             },
+            { path: "admin/masuk", Component: AdminLoginScreen },
             {
               path: "admin",
               element: (

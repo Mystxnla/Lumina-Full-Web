@@ -27,7 +27,8 @@ export function ProtectedRoute({
 
   if (status === "checking") return <ScreenLoading label="Memeriksa sesi" />;
   if (status === "unauthenticated" || !user) {
-    return <Navigate to={ROUTES.login} replace state={{ from: location.pathname }} />;
+    const target = requires.includes("admin") ? ROUTES.adminLogin : ROUTES.login;
+    return <Navigate to={target} replace state={{ from: location.pathname }} />;
   }
   if (requires.includes("admin") && user.role !== "ADMIN") {
     return <Navigate to={nextRoute === "/admin" ? ROUTES.continueDefault : nextRoute} replace />;

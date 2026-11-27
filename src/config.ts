@@ -5,6 +5,7 @@ export const ROUTES = {
   login: "/masuk",
   register: "/daftar",
   admin: "/admin",
+  adminLogin: "/admin/masuk",
   // Dipakai jika /api/auth/me tidak mengembalikan rute progres.
   continueDefault: "/peta",
   // Tujuan tombol "Pelajari lebih lanjut" di hero dan bagian penutup landing page.

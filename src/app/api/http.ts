@@ -24,6 +24,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 
 export const httpApi: LuminaApi = {
   login: (email, password) => request("POST", "/api/auth/login", { email, password }),
+  adminLogin: (email, password) => request("POST", "/api/auth/admin/login", { email, password }),
   // Tambahan di luar tabel PRD: daftar akun baru, backend langsung membuat session.
   register: (name, email, password) =>
     request("POST", "/api/auth/register", { name, email, password }),

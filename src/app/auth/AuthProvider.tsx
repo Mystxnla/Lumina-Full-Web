@@ -19,6 +19,7 @@ type AuthState = {
   /** Pesan untuk layar Masuk, misalnya saat sesi habis. */
   notice: string | null;
   login: (email: string, password: string) => Promise<string>;
+  adminLogin: (email: string, password: string) => Promise<string>;
   register: (name: string, email: string, password: string) => Promise<string>;
   logout: () => Promise<void>;
   /** Ambil ulang /api/auth/me setelah progres berubah (misalnya setelah pilih kampus). */
@@ -75,6 +76,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [setUser],
   );
 
+  const adminLogin = useCallback(
+    async (email: string, password: string) => {
+      const res = await api.adminLogin(email, password);
+      setNotice(null);
+      setUser(res.user, res.nextRoute);
+      return res.nextRoute;
+    },
+    [setUser],
+  );
+
   const register = useCallback(
     async (name: string, email: string, password: string) => {
       const res = await api.register(name, email, password);
@@ -98,13 +109,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       nextRoute,
       notice,
       login,
+      adminLogin,
       register,
       logout,
       refresh,
       setUser,
       clearNotice: () => setNotice(null),
     }),
-    [status, user, nextRoute, notice, login, register, logout, refresh, setUser],
+    [status, user, nextRoute, notice, login, adminLogin, register, logout, refresh, setUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

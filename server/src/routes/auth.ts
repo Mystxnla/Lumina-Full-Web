@@ -25,11 +25,33 @@ router.post("/login", async (req, res, next) => {
     const cleanEmail = email.toLowerCase();
 
     const user = await prisma.user.findUnique({ where: { email: cleanEmail } });
-    if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+    // Blokir login akun ADMIN di form publik siswa agar terpisah penuh
+    if (!user || user.role === "ADMIN" || !(await bcrypt.compare(password, user.passwordHash))) {
       throw new HttpError(401, "Email atau kata sandi salah.");
     }
 
     await resetDemoAccountIfNeeded(user);
+
+    req.session.userId = user.id;
+    await new Promise<void>((resolve, reject) => {
+      req.session.save((err) => (err ? reject(err) : resolve()));
+    });
+
+    res.json(await buildMeResponse(user.id));
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/admin/login", async (req, res, next) => {
+  try {
+    const { email, password } = loginSchema.parse(req.body);
+    const cleanEmail = email.toLowerCase();
+
+    const user = await prisma.user.findUnique({ where: { email: cleanEmail } });
+    if (!user || user.role !== "ADMIN" || !(await bcrypt.compare(password, user.passwordHash))) {
+      throw new HttpError(401, "Kredensial administrator tidak valid.");
+    }
 
     req.session.userId = user.id;
     await new Promise<void>((resolve, reject) => {

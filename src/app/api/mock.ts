@@ -320,10 +320,27 @@ export const mockApi: LuminaApi = {
     const user = allUsers(db).find(
       (u) => u.email === email.trim().toLowerCase() && u.password === password,
     );
-    if (!user) throw new ApiError(401, "Email atau kata sandi salah.");
+    if (!user || (user.role ?? "USER") === "ADMIN") {
+      throw new ApiError(401, "Email atau kata sandi salah.");
+    }
     db.sessionUserId = user.id;
     // Akun demo selalu mulai dari keadaan awalnya supaya demo bisa diulang.
     if (isDemo(user.id) || !db.progress[user.id]) db.progress[user.id] = freshProgress(user.id);
+    save(db);
+    return me(user, db.progress[user.id]);
+  },
+
+  async adminLogin(email, password) {
+    await wait(MOCK.latencyMs);
+    const db = load();
+    const user = allUsers(db).find(
+      (u) => u.email === email.trim().toLowerCase() && u.password === password,
+    );
+    if (!user || (user.role ?? "USER") !== "ADMIN") {
+      throw new ApiError(401, "Kredensial administrator tidak valid.");
+    }
+    db.sessionUserId = user.id;
+    if (!db.progress[user.id]) db.progress[user.id] = freshProgress(user.id);
     save(db);
     return me(user, db.progress[user.id]);
   },

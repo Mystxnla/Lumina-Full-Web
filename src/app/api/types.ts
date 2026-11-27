@@ -88,6 +88,7 @@ export type AdminMajorInput = {
 /** Semua panggilan ke backend. Implementasinya: server tiruan (mock.ts) atau fetch (http.ts). */
 export type LuminaApi = {
   login(email: string, password: string): Promise<MeResponse>;
+  adminLogin(email: string, password: string): Promise<MeResponse>;
   register(name: string, email: string, password: string): Promise<MeResponse>;
   me(): Promise<MeResponse>;
   logout(): Promise<void>;

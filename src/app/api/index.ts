@@ -16,7 +16,7 @@ export function setUnauthorizedHandler(fn: ((message: string) => void) | null) {
 const base: LuminaApi = API.useMock ? mockApi : httpApi;
 
 // Panggilan yang 401-nya bukan berarti "sesi habis".
-const SILENT_401 = new Set<keyof LuminaApi>(["login", "register", "me", "logout"]);
+const SILENT_401 = new Set<keyof LuminaApi>(["login", "adminLogin", "register", "me", "logout"]);
 
 export const api = Object.fromEntries(
   Object.entries(base).map(([name, fn]) => [
