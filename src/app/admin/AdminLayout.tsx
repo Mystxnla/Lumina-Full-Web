@@ -202,7 +202,7 @@ export function AdminLayout() {
     ALL_NAV.find((n) => (n.end ? pathname === n.to : pathname.startsWith(n.to))) ?? ALL_NAV[0]!;
 
   return (
-    <div className="admin-surface min-h-svh lg:flex">
+    <div className="admin-surface min-h-svh bg-[#f8f6f1] text-[#1f2636] lg:flex">
       {/* Desktop Sidebar */}
       <aside className="hidden w-[248px] shrink-0 border-r border-white/10 bg-[#0e142d] lg:sticky lg:top-0 lg:block lg:h-svh">
         <SidebarContent onLogout={() => setAskLogout(true)} />

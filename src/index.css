@@ -1,23 +1,23 @@
 @import "tailwindcss";
 @import "./lumina-ui/lumina.css";
 
-/* Operate-mode surface for Admin Panel: crisp readable UI sans instead of heavy display font */
-.admin-surface {
-  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
-  color: #1f2636;
-  background-color: #f8f6f1;
-}
+@layer base {
+  /* Operate-mode surface for Admin Panel: crisp readable UI sans inside @layer base so Tailwind utilities always win */
+  .admin-surface {
+    font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+  }
 
-.admin-surface h1,
-.admin-surface h2,
-.admin-surface h3 {
-  font-family: inherit;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-}
+  .admin-surface h1,
+  .admin-surface h2,
+  .admin-surface h3 {
+    font-family: inherit;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
 
-.admin-surface :focus-visible {
-  outline: 2px solid var(--color-gold-deep);
-  outline-offset: 2px;
-  border-radius: 8px;
+  .admin-surface :focus-visible {
+    outline: 2px solid var(--color-gold-deep);
+    outline-offset: 2px;
+    border-radius: 8px;
+  }
 }
