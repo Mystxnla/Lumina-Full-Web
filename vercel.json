@@ -3,13 +3,18 @@
   "installCommand": "npm install && npm --prefix server install",
   "buildCommand": "npm --prefix server run db:generate && npm --prefix server run build && npm run build",
   "outputDirectory": "dist",
+  "functions": {
+    "api/index.ts": {
+      "includeFiles": "server/node_modules/.prisma/client/**"
+    }
+  },
   "rewrites": [
     {
       "source": "/api/(.*)",
       "destination": "/api"
     },
     {
-      "source": "/((?!api|assets|fonts|images|favicon\\.png|robots\\.txt|kit\\.html).*)",
+      "source": "/((?!api|assets|fonts|images|downloads|favicon\\.png|robots\\.txt|kit\\.html).*)",
       "destination": "/index.html"
     }
   ]

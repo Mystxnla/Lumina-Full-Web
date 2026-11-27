@@ -36,14 +36,44 @@ export function createApp() {
   );
   app.use(express.json({ limit: "2mb" }));
 
-  const sessionStore = process.env.DATABASE_URL
+  const pool = process.env.DATABASE_URL
+    ? new Pool({
+        connectionString: process.env.DATABASE_URL,
+        max: 5,
+      })
+    : undefined;
+
+  // Create session table via inline SQL (avoids connect-pg-simple reading table.sql from disk in serverless)
+  let sessionTableReady: Promise<void> | null = null;
+  if (pool) {
+    sessionTableReady = pool
+      .query(`
+        CREATE TABLE IF NOT EXISTS "session" (
+          "sid" varchar NOT NULL COLLATE "default" PRIMARY KEY,
+          "sess" json NOT NULL,
+          "expire" timestamp(6) NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS "IDX_session_expire" ON "session" ("expire");
+      `)
+      .then(() => {})
+      .catch((err) => {
+        console.error("[Session table init error]", err);
+        sessionTableReady = null;
+      });
+  }
+
+  app.use(async (_req, _res, next) => {
+    if (sessionTableReady) {
+      await sessionTableReady;
+    }
+    next();
+  });
+
+  const sessionStore = pool
     ? new PgSession({
-        pool: new Pool({
-          connectionString: process.env.DATABASE_URL,
-          max: 5,
-        }),
+        pool,
         tableName: "session",
-        createTableIfMissing: true,
+        createTableIfMissing: false,
       })
     : undefined;
 

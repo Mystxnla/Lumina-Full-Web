@@ -21,14 +21,24 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     return;
   }
 
-  if (
-    typeof err === "object" &&
-    err !== null &&
-    "code" in err &&
-    (err as { code?: string }).code === "P2002"
-  ) {
-    res.status(409).json({ message: "Data sudah terdaftar." });
-    return;
+  if (typeof err === "object" && err !== null && "code" in err) {
+    const code = (err as { code?: string }).code;
+    if (code === "P2002") {
+      res.status(409).json({ message: "Data sudah terdaftar." });
+      return;
+    }
+    if (code === "P2021" || code === "42P01") {
+      res.status(500).json({
+        message: "Tabel database belum tersedia di PostgreSQL (jalankan db:push & db:seed ke database).",
+      });
+      return;
+    }
+    if (code === "P1001" || code === "P1000") {
+      res.status(500).json({
+        message: "Gagal terhubung ke database PostgreSQL. Periksa DATABASE_URL di server.",
+      });
+      return;
+    }
   }
 
   console.error("[Lumina API Error]", err);
