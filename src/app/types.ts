@@ -17,10 +17,14 @@ export type Question = {
   explanation: string;
 };
 
+export type UserRole = "USER" | "ADMIN";
+export type QuestionKind = "DIAGNOSTIC" | "WARMUP" | "LATSOL" | "SIMILAR";
+
 export type User = {
   id: string;
   name: string;
   email: string;
+  role: UserRole;
   campusId: string | null;
   majorId: string | null;
   /** true jika user memilih "belum tahu kampus" dan menunggu rekomendasi AI (Jalur B). */
@@ -178,4 +182,152 @@ export type RecommendResponse = {
   recommendations: Recommendation[];
   /** "ai" jika dari LLM, "fallback" jika memakai aturan cadangan. */
   source: "ai" | "fallback";
+};
+
+/* ============================================================================
+ * Admin Panel DTOs
+ * ==========================================================================*/
+export type AdminOverviewResponse = {
+  stats: {
+    totalUsers: number;
+    totalAdmins: number;
+    diagnosticDoneUsers: number;
+    diagnosticRate: number;
+    completedChaptersCount: number;
+    totalCampuses: number;
+    totalMajors: number;
+    totalSubtests: number;
+    totalChapters: number;
+    totalMaterials: number;
+    totalQuestions: number;
+  };
+  topCampuses: {
+    id: string;
+    name: string;
+    short: string;
+    city: string;
+    userCount: number;
+    majorCount: number;
+  }[];
+  subtestReadiness: {
+    id: string;
+    name: string;
+    short: string;
+    implemented: boolean;
+    chapterCount: number;
+    materialCount: number;
+    questionCount: number;
+  }[];
+  recentUsers: {
+    id: string;
+    name: string;
+    email: string;
+    role: UserRole;
+    isDemo: boolean;
+    campusShort: string | null;
+    majorName: string | null;
+    diagnosticDone: boolean;
+    createdAt: string;
+  }[];
+};
+
+export type AdminUserSummary = {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  isDemo: boolean;
+  campusId: string | null;
+  campusName: string | null;
+  campusShort: string | null;
+  majorName: string | null;
+  campusUndecided: boolean;
+  diagnosticDone: boolean;
+  chaptersDone: number;
+  totalXp: number;
+  totalStars: number;
+  createdAt: string;
+};
+
+export type AdminUserDetail = {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  isDemo: boolean;
+  campusName: string | null;
+  majorName: string | null;
+  createdAt: string;
+  diagnostics: { submateri: string; subtestName: string; percent: number }[];
+  chapters: {
+    chapterId: string;
+    chapterTitle: string;
+    subtestShort: string;
+    belajar: boolean;
+    latsolStars: number;
+    latsolPassed: boolean;
+    review: boolean;
+    xp: number;
+  }[];
+};
+
+export type AdminChapter = {
+  id: string;
+  subtestId: string;
+  title: string;
+  submateri: string[];
+  orderIndex: number;
+  materialCount: number;
+  questionCounts: { WARMUP: number; LATSOL: number; SIMILAR: number };
+};
+
+export type AdminSubtest = {
+  id: string;
+  name: string;
+  short: string;
+  implemented: boolean;
+  orderIndex: number;
+  chapters: AdminChapter[];
+};
+
+export type AdminMaterialCard = {
+  id: string;
+  chapterId: string;
+  submateri: string;
+  rule: string;
+  example: string;
+  trap: string;
+  orderIndex: number;
+};
+
+export type AdminQuestion = {
+  id: string;
+  chapterId: string | null;
+  chapterTitle: string | null;
+  kind: QuestionKind;
+  submateri: string;
+  prompt: string;
+  options: string[];
+  answer: number;
+  explanation: string;
+  misconception: string;
+  orderIndex: number;
+};
+
+export type AdminMajor = {
+  id: string;
+  campusId: string;
+  name: string;
+  field: string;
+  focusSubtest: string;
+  userCount: number;
+};
+
+export type AdminCampus = {
+  id: string;
+  name: string;
+  short: string;
+  city: string;
+  userCount: number;
+  majors: AdminMajor[];
 };

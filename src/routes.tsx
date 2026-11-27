@@ -18,6 +18,12 @@ import { StageScreen } from "./app/screens/StageScreen";
 import { TryoutExamScreen } from "./app/screens/TryoutExamScreen";
 import { TryoutLobbyScreen } from "./app/screens/TryoutLobbyScreen";
 import { WeaknessScreen } from "./app/screens/WeaknessScreen";
+import { AdminLayout } from "./app/admin/AdminLayout";
+import { AdminOverviewScreen } from "./app/admin/screens/AdminOverviewScreen";
+import { AdminUsersScreen } from "./app/admin/screens/AdminUsersScreen";
+import { AdminCurriculumScreen } from "./app/admin/screens/AdminCurriculumScreen";
+import { AdminQuestionsScreen } from "./app/admin/screens/AdminQuestionsScreen";
+import { AdminCampusesScreen } from "./app/admin/screens/AdminCampusesScreen";
 
 function Root() {
   return (
@@ -145,6 +151,21 @@ export const router = createBrowserRouter(
                   <TryoutExamScreen />
                 </ProtectedRoute>
               ),
+            },
+            {
+              path: "admin",
+              element: (
+                <ProtectedRoute requires={["admin"]}>
+                  <AdminLayout />
+                </ProtectedRoute>
+              ),
+              children: [
+                { index: true, Component: AdminOverviewScreen },
+                { path: "pengguna", Component: AdminUsersScreen },
+                { path: "kurikulum", Component: AdminCurriculumScreen },
+                { path: "soal", Component: AdminQuestionsScreen },
+                { path: "kampus", Component: AdminCampusesScreen },
+              ],
             },
             {
               path: "ending",

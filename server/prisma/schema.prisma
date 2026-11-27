@@ -1,0 +1,150 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum QuestionKind {
+  DIAGNOSTIC
+  WARMUP
+  LATSOL
+  SIMILAR
+}
+
+model User {
+  id                String                @id @default(cuid())
+  name              String
+  email             String                @unique
+  passwordHash      String
+  role              UserRole              @default(USER)
+  campusId          String?
+  majorId           String?
+  campusUndecided   Boolean               @default(false)
+  isDemo            Boolean               @default(false)
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+
+  campus            Campus?               @relation(fields: [campusId], references: [id], onDelete: SetNull)
+  major             Major?                @relation(fields: [majorId], references: [id], onDelete: SetNull)
+  diagnosticResults DiagnosticResult[]
+  chapterProgress   UserChapterProgress[]
+}
+
+model Campus {
+  id     String  @id
+  name   String
+  short  String
+  city   String
+
+  majors Major[]
+  users  User[]
+}
+
+model Major {
+  id           String @id
+  campusId     String
+  name         String
+  field        String
+  focusSubtest String
+
+  campus Campus @relation(fields: [campusId], references: [id], onDelete: Cascade)
+  users  User[]
+
+  @@index([campusId])
+}
+
+model Subtest {
+  id          String    @id
+  name        String
+  short       String
+  implemented Boolean   @default(true)
+  orderIndex  Int
+
+  chapters Chapter[]
+}
+
+model Chapter {
+  id         String   @id
+  subtestId  String
+  title      String
+  submateri  String[]
+  orderIndex Int
+
+  subtest   Subtest               @relation(fields: [subtestId], references: [id], onDelete: Cascade)
+  materials MaterialCard[]
+  questions Question[]
+  progress  UserChapterProgress[]
+
+  @@index([subtestId])
+}
+
+model MaterialCard {
+  id         String @id @default(cuid())
+  chapterId  String
+  submateri  String
+  rule       String
+  example    String
+  trap       String
+  orderIndex Int
+
+  chapter Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@index([chapterId])
+}
+
+model Question {
+  id            String       @id
+  chapterId     String?
+  kind          QuestionKind
+  submateri     String
+  prompt        String
+  options       String[]
+  answer        Int
+  explanation   String
+  misconception String       @default("")
+  orderIndex    Int
+
+  chapter Chapter? @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@index([chapterId, kind])
+  @@index([kind])
+}
+
+model DiagnosticResult {
+  id          String @id @default(cuid())
+  userId      String
+  submateri   String
+  subtestName String
+  percent     Int
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, submateri])
+  @@index([userId])
+}
+
+model UserChapterProgress {
+  id           String   @id @default(cuid())
+  userId       String
+  chapterId    String
+  belajar      Boolean  @default(false)
+  latsolStars  Int      @default(0)
+  latsolPassed Boolean  @default(false)
+  review       Boolean  @default(false)
+  xp           Int      @default(0)
+  lastWrongIds String[]
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chapter Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, chapterId])
+  @@index([userId])
+}

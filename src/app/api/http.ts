@@ -46,4 +46,54 @@ export const httpApi: LuminaApi = {
     request("POST", `/api/chapters/${id}/stage/submit`, { stage, answers }),
   xray: (questionId, chosen) => request("POST", "/api/xray", { questionId, chosen }),
   getEnding: () => request("GET", "/api/ending"),
+
+  // Admin Panel APIs
+  adminGetOverview: () => request("GET", "/api/admin/overview"),
+  adminListUsers: (params) => {
+    const qs = new URLSearchParams();
+    if (params?.q) qs.set("q", params.q);
+    if (params?.role) qs.set("role", params.role);
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return request("GET", `/api/admin/users${suffix}`);
+  },
+  adminGetUser: (id) => request("GET", `/api/admin/users/${id}`),
+  adminUpdateUserRole: (id, role) => request("PATCH", `/api/admin/users/${id}/role`, { role }),
+  adminResetUserProgress: (id) => request("POST", `/api/admin/users/${id}/reset-progress`),
+  adminDeleteUser: (id) => request("DELETE", `/api/admin/users/${id}`),
+
+  adminGetCurriculum: () => request("GET", "/api/admin/curriculum"),
+  adminCreateSubtest: (input) => request("POST", "/api/admin/subtests", input),
+  adminUpdateSubtest: (id, input) => request("PATCH", `/api/admin/subtests/${id}`, input),
+  adminDeleteSubtest: (id) => request("DELETE", `/api/admin/subtests/${id}`),
+
+  adminCreateChapter: (input) => request("POST", "/api/admin/chapters", input),
+  adminUpdateChapter: (id, input) => request("PATCH", `/api/admin/chapters/${id}`, input),
+  adminDeleteChapter: (id) => request("DELETE", `/api/admin/chapters/${id}`),
+
+  adminListMaterials: (chapterId) => request("GET", `/api/admin/chapters/${chapterId}/materials`),
+  adminCreateMaterial: (chapterId, input) =>
+    request("POST", `/api/admin/chapters/${chapterId}/materials`, input),
+  adminUpdateMaterial: (id, input) => request("PATCH", `/api/admin/materials/${id}`, input),
+  adminDeleteMaterial: (id) => request("DELETE", `/api/admin/materials/${id}`),
+
+  adminListQuestions: (params) => {
+    const qs = new URLSearchParams();
+    if (params?.kind) qs.set("kind", params.kind);
+    if (params?.chapterId) qs.set("chapterId", params.chapterId);
+    if (params?.q) qs.set("q", params.q);
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+    return request("GET", `/api/admin/questions${suffix}`);
+  },
+  adminCreateQuestion: (input) => request("POST", "/api/admin/questions", input),
+  adminUpdateQuestion: (id, input) => request("PATCH", `/api/admin/questions/${id}`, input),
+  adminDeleteQuestion: (id) => request("DELETE", `/api/admin/questions/${id}`),
+
+  adminListCampuses: () => request("GET", "/api/admin/campuses"),
+  adminCreateCampus: (input) => request("POST", "/api/admin/campuses", input),
+  adminUpdateCampus: (id, input) => request("PATCH", `/api/admin/campuses/${id}`, input),
+  adminDeleteCampus: (id) => request("DELETE", `/api/admin/campuses/${id}`),
+
+  adminCreateMajor: (input) => request("POST", "/api/admin/majors", input),
+  adminUpdateMajor: (id, input) => request("PATCH", `/api/admin/majors/${id}`, input),
+  adminDeleteMajor: (id) => request("DELETE", `/api/admin/majors/${id}`),
 };

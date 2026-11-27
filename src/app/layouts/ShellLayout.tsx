@@ -291,6 +291,15 @@ export function ShellLayout() {
           </nav>
 
           <div className="flex items-center gap-2.5">
+            {user?.role === "ADMIN" && (
+              <Link
+                to="/admin"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#ffd780]/15 px-3 font-display text-xs text-[#ffd780] ring-1 ring-[#ffd780]/35 transition hover:bg-[#ffd780]/25"
+              >
+                Admin
+              </Link>
+            )}
+
             <RoundIconButton tone="dark" label="Panduan tur aplikasi" onClick={openTourGuide}>
               <IconHelp className="size-4" />
             </RoundIconButton>

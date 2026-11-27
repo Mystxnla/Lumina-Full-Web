@@ -8,7 +8,12 @@
     "build": "vite build",
     "preview": "vite preview",
     "format": "oxfmt",
-    "kit:zip": "python3 scripts/pack-ui-kit.py"
+    "kit:zip": "python3 scripts/pack-ui-kit.py",
+    "dev:server": "npm --prefix server run dev",
+    "db:push": "npm --prefix server run db:push",
+    "db:seed": "npm --prefix server run db:seed",
+    "db:studio": "npm --prefix server run db:studio",
+    "server:smoke": "npm --prefix server run smoke"
   },
   "dependencies": {
     "animejs": "^4.5.0",

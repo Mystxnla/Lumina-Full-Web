@@ -7,8 +7,9 @@ import { useAuth } from "./AuthProvider";
 /**
  * campusDecision: sudah memilih kampus, atau memilih "belum tahu" (Jalur B).
  * campus: kampus benar-benar sudah dipilih.
+ * admin: hanya user dengan role ADMIN yang boleh masuk.
  */
-type Requirement = "campusDecision" | "campus" | "diagnostic";
+type Requirement = "campusDecision" | "campus" | "diagnostic" | "admin";
 
 /**
  * Route guard (FR-1.3). Tanpa session, user dibawa ke S1.
@@ -21,12 +22,15 @@ export function ProtectedRoute({
   children: ReactNode;
   requires?: Requirement[];
 }) {
-  const { status, user } = useAuth();
+  const { status, user, nextRoute } = useAuth();
   const location = useLocation();
 
   if (status === "checking") return <ScreenLoading label="Memeriksa sesi" />;
   if (status === "unauthenticated" || !user) {
     return <Navigate to={ROUTES.login} replace state={{ from: location.pathname }} />;
+  }
+  if (requires.includes("admin") && user.role !== "ADMIN") {
+    return <Navigate to={nextRoute === "/admin" ? ROUTES.continueDefault : nextRoute} replace />;
   }
   const decided = Boolean(user.campusId) || user.campusUndecided;
   if ((requires.includes("campusDecision") || requires.includes("campus")) && !decided) {

@@ -20,8 +20,10 @@ import type {
   StageKey,
   StageStatus,
   User,
+  UserRole,
   WeaknessItem,
 } from "../types";
+import { createMockAdminApi } from "./mockAdmin";
 import { ApiError, type Answers, type LuminaApi } from "./types";
 
 /*
@@ -53,7 +55,14 @@ type Progress = {
   chapters: Record<string, ChapterProgress>;
 };
 
-type Account = { id: string; name: string; email: string; password: string };
+type Account = {
+  id: string;
+  name: string;
+  email: string;
+  password: string;
+  role?: UserRole;
+  isDemo?: boolean;
+};
 type Db = {
   sessionUserId: string | null;
   progress: Record<string, Progress>;
@@ -61,8 +70,9 @@ type Db = {
 };
 
 const USERS: Account[] = [
-  { id: "u-awal", name: "Aruna", email: "demo@lumina.id", password: "lumina123" },
-  { id: "u-tamat", name: "Bima", email: "tamat@lumina.id", password: "lumina123" },
+  { id: "u-awal", name: "Aruna", email: "demo@lumina.id", password: "lumina123", role: "USER", isDemo: true },
+  { id: "u-tamat", name: "Bima", email: "tamat@lumina.id", password: "lumina123", role: "USER", isDemo: true },
+  { id: "u-admin", name: "Admin Lumina", email: "admin@lumina.id", password: "admin123", role: "ADMIN", isDemo: false },
 ];
 
 const emptyChapter = (): ChapterProgress => ({
@@ -127,7 +137,7 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /** Akun demo ditambah akun yang didaftarkan lewat layar Daftar. */
 const allUsers = (db: Db) => [...USERS, ...(db.accounts ?? [])];
-const isDemo = (id: string) => USERS.some((u) => u.id === id);
+const isDemo = (id: string) => USERS.some((u) => u.id === id && u.isDemo);
 
 /** Ambil user dari "cookie session". Melempar 401 jika belum masuk. */
 function requireSession(db: Db) {
@@ -143,6 +153,7 @@ function toUser(u: Account, p: Progress): User {
     id: u.id,
     name: u.name,
     email: u.email,
+    role: u.role ?? "USER",
     campusId: p.campusId,
     majorId: p.majorId,
     campusUndecided: Boolean(p.campusUndecided) && !p.campusId,
@@ -150,7 +161,8 @@ function toUser(u: Account, p: Progress): User {
   };
 }
 
-function nextRoute(p: Progress) {
+function nextRoute(u: Account, p: Progress) {
+  if ((u.role ?? "USER") === "ADMIN") return "/admin";
   if (!p.campusId && !p.campusUndecided) return "/kampus";
   if (!p.diagnostic) return "/diagnostik";
   // Jalur B: setelah diagnostik, user memilih dari rekomendasi atau memilih sendiri.
@@ -159,7 +171,7 @@ function nextRoute(p: Progress) {
 }
 
 function me(u: Account, p: Progress): MeResponse {
-  return { user: toUser(u, p), nextRoute: nextRoute(p) };
+  return { user: toUser(u, p), nextRoute: nextRoute(u, p) };
 }
 
 /** Soal yang dikirim ke layar: tanpa teks miskonsepsi (itu jatah X-Ray). */
@@ -670,4 +682,21 @@ export const mockApi: LuminaApi = {
       chaptersDone: done.length,
     };
   },
+
+  ...createMockAdminApi({
+    getSessionUser: () => requireSession(load()).user,
+    getAllUsers: () => allUsers(load()),
+    getProgress: (userId) => {
+      const db = load();
+      return db.progress[userId] ?? freshProgress(userId);
+    },
+    resetProgress: (userId) => {
+      const db = load();
+      const chapters = Object.fromEntries(CHAPTERS.map((c) => [c.id, emptyChapter()]));
+      db.progress[userId] = { campusId: null, majorId: null, diagnostic: null, chapters };
+      save(db);
+    },
+    wait,
+    latencyMs: MOCK.latencyMs,
+  }),
 };

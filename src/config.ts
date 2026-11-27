@@ -4,6 +4,7 @@ export const APP_NAME = "Lumina";
 export const ROUTES = {
   login: "/masuk",
   register: "/daftar",
+  admin: "/admin",
   // Dipakai jika /api/auth/me tidak mengembalikan rute progres.
   continueDefault: "/peta",
   // Tujuan tombol "Pelajari lebih lanjut" di hero dan bagian penutup landing page.
@@ -12,10 +13,11 @@ export const ROUTES = {
 
 export const API = {
   /**
-   * true: memakai server tiruan di browser (untuk demo, data di sessionStorage).
+   * true: memakai server tiruan di browser (untuk demo tanpa backend).
    * false: memanggil backend Express di /api dengan cookie session.
+   * Set VITE_USE_MOCK=true di .env root jika ingin kembali ke mode mock.
    */
-  useMock: true,
+  useMock: import.meta.env.VITE_USE_MOCK === "true",
   /** Kosongkan jika Vite memakai proxy /api ke Express (PRD bagian 3). */
   baseUrl: import.meta.env.VITE_API_BASE ?? "",
   /** Batas waktu menunggu X-Ray sebelum memakai pembahasan statis (FR-10.3). */
@@ -47,5 +49,11 @@ export const DEMO_ACCOUNTS = [
     password: "lumina123",
     label: "Hampir tamat",
     description: "Tinggal satu Review di bab terakhir sebelum layar ending.",
+  },
+  {
+    email: "admin@lumina.id",
+    password: "admin123",
+    label: "Admin Panel",
+    description: "Kelola pengguna, kurikulum, bank soal, dan daftar kampus.",
   },
 ] as const;
