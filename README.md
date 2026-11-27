@@ -1,4 +1,4 @@
-﻿# Lumina — Platform Persiapan UTBK-SNBT
+# Lumina — Platform Persiapan UTBK-SNBT
 
 Aplikasi web persiapan UTBK-SNBT bergamifikasi (React 19 + Vite 8 + Tailwind CSS v4 + Express + Prisma).
 
