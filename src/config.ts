@@ -50,10 +50,4 @@ export const DEMO_ACCOUNTS = [
     label: "Hampir tamat",
     description: "Tinggal satu Review di bab terakhir sebelum layar ending.",
   },
-  {
-    email: "admin@lumina.id",
-    password: "admin123",
-    label: "Admin Panel",
-    description: "Kelola pengguna, kurikulum, bank soal, dan daftar kampus.",
-  },
 ] as const;
