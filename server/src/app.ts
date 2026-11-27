@@ -16,15 +16,21 @@ const PgSession = connectPgSimple(session);
 
 export function createApp() {
   const app = express();
-  const isProd = process.env.NODE_ENV === "production";
+  const isProd = process.env.NODE_ENV === "production" || Boolean(process.env.VERCEL);
 
   if (isProd) {
     app.set("trust proxy", 1);
   }
 
+  const allowedOrigins = process.env.CLIENT_ORIGIN
+    ? process.env.CLIENT_ORIGIN.split(",").map((s) => s.trim()).filter(Boolean)
+    : isProd
+      ? true
+      : "http://localhost:5173";
+
   app.use(
     cors({
-      origin: process.env.CLIENT_ORIGIN || "http://localhost:5173",
+      origin: allowedOrigins,
       credentials: true,
     }),
   );
@@ -32,7 +38,10 @@ export function createApp() {
 
   const sessionStore = process.env.DATABASE_URL
     ? new PgSession({
-        pool: new Pool({ connectionString: process.env.DATABASE_URL }),
+        pool: new Pool({
+          connectionString: process.env.DATABASE_URL,
+          max: 5,
+        }),
         tableName: "session",
         createTableIfMissing: true,
       })

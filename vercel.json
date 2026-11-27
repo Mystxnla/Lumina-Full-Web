@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm install && npm --prefix server install",
+  "buildCommand": "npm --prefix server run db:generate && npm --prefix server run build && npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": "/api"
+    },
+    {
+      "source": "/((?!api|assets|fonts|images|favicon\\.png|robots\\.txt|kit\\.html).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
