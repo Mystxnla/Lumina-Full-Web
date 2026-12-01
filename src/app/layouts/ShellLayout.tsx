@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router";
 import { APP_NAME } from "@/config";
+import PillNav from "@/landing/components/ui/PillNav";
 import {
   Dialog,
   FourStar,
@@ -82,6 +83,14 @@ const NAV = [
   { to: "/kelemahan", label: "Kelemahan", fullLabel: "Peta kelemahan", Icon: IconChart },
   { to: "/rekomendasi", label: "Kampus", fullLabel: "Rekomendasi kampus", Icon: IconCastle },
 ];
+
+const APP_NAVY_PILL_STYLE = {
+  "--pn-tile": "linear-gradient(180deg, #1b2859 0%, #111a3e 100%)",
+  "--pn-tile-rim":
+    "inset 0 0 0 1px rgba(148, 195, 242, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 10px -4px rgba(0, 0, 0, 0.65)",
+  "--pn-edge": "rgba(148, 195, 242, 0.16)",
+  "--pn-rim": "rgba(255, 255, 255, 0.1)",
+} as CSSProperties;
 
 function SidebarContent({
   summary,
@@ -269,27 +278,36 @@ export function ShellLayout() {
             )}
           </div>
 
-          <nav data-tour="main-nav" aria-label="Menu aplikasi" className="hidden lg:block">
-            <ul className="flex items-center gap-1">
-              {NAV.map(({ to, label, Icon }) => (
-                <li key={to}>
-                  <NavLink
-                    to={to}
-                    className={({ isActive }) =>
-                      `inline-flex h-10 items-center gap-2 rounded-full px-3.5 font-display text-sm transition-colors ${
-                        isActive || (to === "/peta" && pathname.startsWith("/bab"))
-                          ? "bg-paper-2 text-slate shadow-sm"
-                          : "text-paper/80 hover:bg-white/10 hover:text-paper"
-                      }`
-                    }
-                  >
-                    <Icon className="size-4" />
-                    <span>{label}</span>
-                  </NavLink>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <div data-tour="main-nav" className="hidden lg:block">
+            <PillNav
+              items={NAV.map(({ to, label, Icon }) => ({
+                label,
+                href: to,
+                icon: <Icon className="size-4" />,
+              }))}
+              activeHref={pathname.startsWith("/bab") ? "/peta" : pathname}
+              itemStyle="pill"
+              hoverEffect="fill"
+              indicator="dot"
+              layout="joined"
+              surface="glass"
+              size="sm"
+              collapse="never"
+              intro={false}
+              barColor="rgba(13, 21, 52, 0.88)"
+              highlightColor="#ffd780"
+              highlightTextColor="#111834"
+              textColor="#f4efe5"
+              style={APP_NAVY_PILL_STYLE}
+              ariaLabel="Menu aplikasi"
+              onItemClick={(item: { href?: string }, _index: number, event: MouseEvent) => {
+                if (item.href) {
+                  event.preventDefault();
+                  navigate(item.href);
+                }
+              }}
+            />
+          </div>
 
           <div className="flex items-center gap-2.5">
             {user?.role === "ADMIN" && (
