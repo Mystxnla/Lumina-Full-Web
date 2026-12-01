@@ -19,16 +19,14 @@ function BranchSection({ branch }: { branch: SkillBranch }) {
       <div className="px-5 pt-5 pb-4">
         <div className="flex items-start justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">
-            <span
-              aria-hidden="true"
-              className={`grid size-9 shrink-0 place-items-center rounded-xl transition-colors ${
+            <FourStar
+              size={18}
+              className={`shrink-0 transition-colors ${
                 complete
-                  ? "bg-[#ffd780]/15 text-[#ffd780] shadow-[inset_0_0_0_1px_rgba(255,215,128,0.3)]"
-                  : "bg-white/6 text-sky-200/75 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]"
+                  ? "text-[#ffd780] drop-shadow-[0_0_8px_rgba(255,215,128,0.5)]"
+                  : "text-sky-200/70"
               }`}
-            >
-              <FourStar size={16} />
-            </span>
+            />
             <div className="min-w-0">
               <h2 id={`branch-${branch.id}`} className="truncate text-lg leading-tight text-paper">
                 {branch.name}
