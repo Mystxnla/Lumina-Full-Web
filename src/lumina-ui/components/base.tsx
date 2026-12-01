@@ -42,7 +42,7 @@ export function Button({
   onClick,
 }: ButtonProps) {
   const base =
-    "group inline-flex items-center whitespace-nowrap rounded-full font-display transition-[background-color,border-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100";
+    "group relative isolate inline-flex items-center justify-center overflow-hidden whitespace-nowrap rounded-full font-display transition-[color,box-shadow,transform] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100";
   const sizing =
     icon === "none"
       ? size === "sm"
@@ -53,25 +53,29 @@ export function Button({
         : "h-14 gap-3 pl-2 pr-7 text-lg";
   const tone = {
     primary:
-      "bg-paper-2 text-slate shadow-[0_6px_18px_-10px_rgba(8,17,58,0.55)] ring-1 ring-paper-line hover:bg-paper hover:ring-gold-deep/60",
+      "bg-[linear-gradient(180deg,#1b2859_0%,#111a3e_100%)] text-[#f4efe5] shadow-[inset_0_0_0_1px_rgba(148,195,242,0.18),inset_0_1px_0_rgba(255,255,255,0.14),0_8px_20px_-8px_rgba(8,17,58,0.75)] hover:text-[#111834]",
     "ghost-light":
-      "bg-white/10 text-paper ring-1 ring-white/25 hover:bg-white/15 hover:ring-white/40",
+      "bg-[linear-gradient(180deg,rgba(27,40,89,0.72)_0%,rgba(17,26,62,0.84)_100%)] text-[#f4efe5] shadow-[inset_0_0_0_1px_rgba(148,195,242,0.16),inset_0_1px_0_rgba(255,255,255,0.12),0_6px_16px_-8px_rgba(0,0,0,0.65)] backdrop-blur-md hover:text-[#111834]",
     "ghost-dark":
-      "bg-white/70 text-slate ring-1 ring-paper-line hover:bg-paper hover:ring-slate/40",
+      "bg-[linear-gradient(180deg,rgba(27,40,89,0.9)_0%,rgba(17,26,62,0.96)_100%)] text-[#f4efe5] shadow-[inset_0_0_0_1px_rgba(148,195,242,0.18),inset_0_1px_0_rgba(255,255,255,0.12),0_6px_16px_-8px_rgba(8,17,58,0.55)] hover:text-[#111834]",
   }[variant];
   const dot = size === "sm" ? "size-8" : "size-10";
   const dotBg =
-    variant === "primary" ? "bg-slate" : variant === "ghost-light" ? "bg-paper/15" : "bg-slate/10";
+    "bg-[#0d1530]/80 ring-1 ring-white/15 transition-colors duration-300 group-hover:bg-[#111834] group-hover:ring-[#111834]/30";
   const content = (
     <>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-full left-1/2 -z-10 aspect-square w-[160%] -translate-x-1/2 -translate-y-1/2 scale-0 rounded-full bg-[#ffd780] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-100 group-disabled:scale-0"
+      />
       {icon !== "none" && (
         <span
-          className={`grid ${dot} shrink-0 place-items-center rounded-full ${dotBg}`}
+          className={`relative z-10 grid ${dot} shrink-0 place-items-center rounded-full ${dotBg}`}
           aria-hidden="true"
         >
           {icon === "confirm" ? (
             <span
-              className={`rounded-full border-[2.5px] ${size === "sm" ? "size-3.5" : "size-4.5"} ${variant === "ghost-dark" ? "border-slate" : "border-gold"}`}
+              className={`rounded-full border-[2.5px] border-gold ${size === "sm" ? "size-3.5" : "size-4.5"}`}
             />
           ) : (
             <svg viewBox="0 0 12 12" className={size === "sm" ? "size-3" : "size-3.5"}>
@@ -85,7 +89,7 @@ export function Button({
           )}
         </span>
       )}
-      {children}
+      <span className="relative z-10 inline-flex items-center gap-2">{children}</span>
     </>
   );
   const cls = `${base} ${sizing} ${tone} ${className}`;
@@ -125,15 +129,22 @@ export function RoundIconButton({
   tone?: "light" | "dark";
   className?: string;
 }) {
-  const cls = `grid size-11 shrink-0 place-items-center rounded-full transition-[background-color,border-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.97] disabled:opacity-35 ${
-    tone === "light"
-      ? "bg-paper-2 text-slate ring-1 ring-paper-line hover:bg-paper hover:ring-slate/35"
-      : "bg-white/10 text-paper ring-1 ring-white/20 hover:bg-white/15 hover:ring-white/35"
+  const cls = `group relative isolate grid size-11 shrink-0 place-items-center overflow-hidden rounded-full bg-[linear-gradient(180deg,#1b2859_0%,#111a3e_100%)] text-[#f4efe5] shadow-[inset_0_0_0_1px_rgba(148,195,242,0.16),inset_0_1px_0_rgba(255,255,255,0.12),0_6px_14px_-6px_rgba(8,17,58,0.65)] transition-[color,transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-[#111834] active:scale-[0.96] disabled:opacity-35 ${
+    tone === "dark" ? "backdrop-blur-md" : ""
   } ${className}`;
+  const inner = (
+    <>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-full left-1/2 -z-10 aspect-square w-[160%] -translate-x-1/2 -translate-y-1/2 scale-0 rounded-full bg-[#ffd780] transition-transform duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-100 group-disabled:scale-0"
+      />
+      <span className="relative z-10 grid place-items-center">{children}</span>
+    </>
+  );
   if (href) {
     return (
       <a href={href} aria-label={label} className={cls}>
-        {children}
+        {inner}
       </a>
     );
   }
@@ -147,7 +158,7 @@ export function RoundIconButton({
       disabled={disabled}
       className={cls}
     >
-      {children}
+      {inner}
     </button>
   );
 }

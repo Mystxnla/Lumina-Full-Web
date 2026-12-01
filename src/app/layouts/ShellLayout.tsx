@@ -266,16 +266,6 @@ export function ShellLayout() {
             <Link to="/" className="flex items-center gap-2 font-display text-xl text-paper">
               <FourStar size={16} className="text-[#ffd780]" /> {APP_NAME}
             </Link>
-            {summary.data?.campusName && (
-              <span className="hidden items-center gap-2 rounded-full bg-white/5 px-3 py-1 text-xs text-sky-100/85 ring-1 ring-white/12 xl:inline-flex">
-                <span className="max-w-[180px] truncate font-bold text-paper">
-                  {summary.data.campusName}
-                </span>
-                <span className="text-[#ffd780] tabular-nums">
-                  {summary.data.campusXp}/{summary.data.campusXpTarget} XP
-                </span>
-              </span>
-            )}
           </div>
 
           <div data-tour="main-nav" className="hidden lg:block">
