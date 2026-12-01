@@ -264,7 +264,7 @@ export function LuminaChatWidget() {
           items={[
             {
               label: open ? "Tutup" : "Tanya Lumina",
-              icon: <FourStar size={16} className="text-[#ffd780]" />,
+              icon: <FourStar size={16} />,
               ariaLabel: open ? "Tutup Asisten Lumina" : "Buka Asisten Lumina",
             },
           ]}
