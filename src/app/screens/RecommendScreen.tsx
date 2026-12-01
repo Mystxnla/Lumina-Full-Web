@@ -129,7 +129,7 @@ export function RecommendScreen() {
           </h2>
 
           {state.kind === "idle" && (
-            <div className="rounded-2xl bg-night-900 p-8 text-paper ring-1 ring-white/10">
+            <div className="rounded-2xl bg-[linear-gradient(180deg,#162048_0%,#0f1633_100%)] p-8 text-paper shadow-[inset_0_0_0_1px_rgba(148,195,242,0.14),inset_0_1px_0_rgba(255,255,255,0.1),0_18px_38px_-24px_rgba(0,0,0,0.8)]">
               <Badge>Analisis AI</Badge>
               <p className="mt-4 max-w-lg font-display text-3xl leading-tight">
                 Belum tahu mau ke kampus mana? Biar AI membantu mencarikan yang cocok.

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import {
+  FourStar,
   IconCheck,
   IconClose,
   IconLock,
@@ -15,7 +16,6 @@ import { ScreenError, ScreenLoading, Skeleton } from "../components/ScreenState"
 import {
   CampusCrestSticker,
   ConstellationVertex,
-  SubtestSticker,
   journeyRank,
 } from "../components/StorybookWidgets";
 import { WEAK_THRESHOLD } from "../components/WeaknessChart";
@@ -368,8 +368,8 @@ function SubtestDetailModal({
       {group && (
         <div className="px-box-paper p-5 sm:p-7">
           <div className="flex items-start justify-between gap-4 border-b-2 border-[#d8c9a3] pb-4">
-            <div className="flex min-w-0 items-center gap-3.5">
-              <SubtestSticker short={group.short} />
+            <div className="flex min-w-0 items-center gap-3">
+              <FourStar size={20} className="shrink-0 text-gold-deep" />
               <div className="min-w-0">
                 <h2
                   id="subtest-modal-title"
