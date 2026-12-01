@@ -84,6 +84,12 @@ const NAV = [
   { to: "/rekomendasi", label: "Kampus", fullLabel: "Rekomendasi kampus", Icon: IconCastle },
 ];
 
+const PILL_NAV_ITEMS = NAV.map(({ to, label, Icon }) => ({
+  label,
+  href: to,
+  icon: <Icon className="size-4" />,
+}));
+
 const APP_NAVY_PILL_STYLE = {
   "--pn-tile": "linear-gradient(180deg, #1b2859 0%, #111a3e 100%)",
   "--pn-tile-rim":
@@ -203,7 +209,10 @@ export function ShellLayout() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const drawerRef = useRef<HTMLElement>(null);
-  const summary = useApi(() => api.getMap(), [pathname]);
+  const summary = useApi(
+    () => (drawer ? api.getMap() : Promise.resolve(null)),
+    [drawer],
+  );
 
   useEffect(() => setDrawer(false), [pathname]);
 
@@ -270,21 +279,17 @@ export function ShellLayout() {
 
           <div data-tour="main-nav" className="hidden lg:block">
             <PillNav
-              items={NAV.map(({ to, label, Icon }) => ({
-                label,
-                href: to,
-                icon: <Icon className="size-4" />,
-              }))}
+              items={PILL_NAV_ITEMS}
               activeHref={pathname.startsWith("/bab") ? "/peta" : pathname}
               itemStyle="pill"
               hoverEffect="fill"
               indicator="dot"
               layout="joined"
-              surface="glass"
+              surface="solid"
               size="sm"
               collapse="never"
               intro={false}
-              barColor="rgba(13, 21, 52, 0.88)"
+              barColor="#0d1534"
               highlightColor="#ffd780"
               highlightTextColor="#111834"
               textColor="#f4efe5"
@@ -301,27 +306,18 @@ export function ShellLayout() {
 
           <div className="flex items-center gap-2.5">
             {user?.role === "ADMIN" && (
-              <PillNav
-                items={[{ label: "Admin", href: "/admin" }]}
-                itemStyle="pill"
-                hoverEffect="fill"
-                indicator="none"
-                layout="joined"
-                surface="glass"
-                size="sm"
-                collapse="never"
-                intro={false}
-                barColor="rgba(13, 21, 52, 0.88)"
-                highlightColor="#ffd780"
-                highlightTextColor="#111834"
-                textColor="#ffd780"
-                style={APP_NAVY_PILL_STYLE}
-                ariaLabel="Panel admin"
-                onItemClick={(_item: unknown, _index: number, event: MouseEvent) => {
-                  event.preventDefault();
-                  navigate("/admin");
-                }}
-              />
+              <Link
+                to="/admin"
+                className="group relative isolate inline-flex h-9 items-center justify-center overflow-hidden rounded-full bg-[#0d1534] p-[3px] shadow-[inset_0_0_0_1px_rgba(148,195,242,0.18),0_6px_16px_-8px_rgba(0,0,0,0.65)] transition-transform duration-200 active:scale-[0.97]"
+              >
+                <span className="relative isolate inline-flex h-full items-center overflow-hidden rounded-full bg-[linear-gradient(180deg,#1b2859_0%,#111a3e_100%)] px-3.5 font-display text-xs text-[#ffd780] shadow-[inset_0_0_0_1px_rgba(148,195,242,0.14),inset_0_1px_0_rgba(255,255,255,0.12)] transition-colors duration-300 group-hover:text-[#111834]">
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-full left-1/2 -z-10 aspect-square w-[180%] -translate-x-1/2 -translate-y-1/2 scale-0 rounded-full bg-[#ffd780] transition-transform duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-100"
+                  />
+                  Admin
+                </span>
+              </Link>
             )}
 
             <RoundIconButton tone="dark" label="Panduan tur aplikasi" onClick={openTourGuide}>

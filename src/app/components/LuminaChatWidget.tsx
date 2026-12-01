@@ -1,16 +1,7 @@
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { FourStar, IconClose } from "@/lumina-ui";
-import PillNav from "@/landing/components/ui/PillNav";
 import { api } from "../api";
 import type { ChatMessage } from "../types";
-
-const CHAT_PILL_STYLE = {
-  "--pn-tile": "linear-gradient(180deg, #1b2859 0%, #111a3e 100%)",
-  "--pn-tile-rim":
-    "inset 0 0 0 1px rgba(148, 195, 242, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 10px -4px rgba(0, 0, 0, 0.65)",
-  "--pn-edge": "rgba(148, 195, 242, 0.18)",
-  "--pn-rim": "rgba(255, 255, 255, 0.1)",
-} as CSSProperties;
 
 type UiMessage = ChatMessage & {
   id: string;
@@ -258,33 +249,23 @@ export function LuminaChatWidget() {
         </section>
       )}
 
-      {/* Floating Trigger Button bergaya PillNav */}
-      <div className="ml-auto w-fit">
-        <PillNav
-          items={[
-            {
-              label: open ? "Tutup" : "Tanya Lumina",
-              icon: <FourStar size={16} />,
-              ariaLabel: open ? "Tutup Asisten Lumina" : "Buka Asisten Lumina",
-            },
-          ]}
-          itemStyle="pill"
-          hoverEffect="fill"
-          indicator="none"
-          layout="joined"
-          surface="glass"
-          size="md"
-          collapse="never"
-          intro={false}
-          barColor="rgba(13, 21, 52, 0.88)"
-          highlightColor="#ffd780"
-          highlightTextColor="#111834"
-          textColor="#f4efe5"
-          style={CHAT_PILL_STYLE}
-          ariaLabel="Asisten Lumina"
-          onItemClick={() => setOpen((v) => !v)}
-        />
-      </div>
+      {/* Floating Trigger Button (tekstur PillNav murni CSS agar ringan) */}
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-label={open ? "Tutup Asisten Lumina" : "Buka Asisten Lumina"}
+        className="group relative isolate ml-auto inline-flex h-11 items-center rounded-full bg-[#0d1534] p-[4px] shadow-[inset_0_0_0_1px_rgba(148,195,242,0.18),0_14px_30px_-14px_rgba(0,0,0,0.8)] transition-transform duration-200 active:scale-[0.97]"
+      >
+        <span className="relative isolate inline-flex h-full items-center gap-2 overflow-hidden rounded-full bg-[linear-gradient(180deg,#1b2859_0%,#111a3e_100%)] px-4 font-display text-sm text-[#f4efe5] shadow-[inset_0_0_0_1px_rgba(148,195,242,0.14),inset_0_1px_0_rgba(255,255,255,0.12)] transition-colors duration-300 group-hover:text-[#111834]">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-full left-1/2 -z-10 aspect-square w-[160%] -translate-x-1/2 -translate-y-1/2 scale-0 rounded-full bg-[#ffd780] transition-transform duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-100"
+          />
+          <FourStar size={16} className="relative z-10 shrink-0" />
+          <span className="relative z-10">{open ? "Tutup" : "Tanya Lumina"}</span>
+        </span>
+      </button>
     </div>
   );
 }

@@ -26,6 +26,7 @@ export function ParticlesField({ count = 58 }: { count?: number }) {
     let width = 0;
     let height = 0;
     let rafId = 0;
+    let visible = true;
 
     const particles: Particle[] = [];
 
@@ -107,15 +108,33 @@ export function ParticlesField({ count = 58 }: { count?: number }) {
         ctx.fill();
       }
 
-      if (!prefersReducedMotion) {
+      if (!prefersReducedMotion && visible) {
         rafId = requestAnimationFrame(draw);
       }
     };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const nextVisible = entries[0]?.isIntersecting ?? true;
+        if (nextVisible === visible) return;
+        visible = nextVisible;
+        if (visible && !prefersReducedMotion) {
+          cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(draw);
+        } else {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { threshold: 0 },
+    );
+    observer.observe(canvas);
 
     draw();
 
     return () => {
       cancelAnimationFrame(rafId);
+      observer.disconnect();
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerleave", onPointerLeave);

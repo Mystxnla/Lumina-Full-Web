@@ -55,7 +55,7 @@ export function Button({
     primary:
       "bg-[linear-gradient(180deg,#1b2859_0%,#111a3e_100%)] text-[#f4efe5] shadow-[inset_0_0_0_1px_rgba(148,195,242,0.18),inset_0_1px_0_rgba(255,255,255,0.14),0_8px_20px_-8px_rgba(8,17,58,0.75)] hover:text-[#111834]",
     "ghost-light":
-      "bg-[linear-gradient(180deg,rgba(27,40,89,0.72)_0%,rgba(17,26,62,0.84)_100%)] text-[#f4efe5] shadow-[inset_0_0_0_1px_rgba(148,195,242,0.16),inset_0_1px_0_rgba(255,255,255,0.12),0_6px_16px_-8px_rgba(0,0,0,0.65)] backdrop-blur-md hover:text-[#111834]",
+      "bg-[linear-gradient(180deg,rgba(27,40,89,0.82)_0%,rgba(17,26,62,0.92)_100%)] text-[#f4efe5] shadow-[inset_0_0_0_1px_rgba(148,195,242,0.16),inset_0_1px_0_rgba(255,255,255,0.12),0_6px_16px_-8px_rgba(0,0,0,0.65)] hover:text-[#111834]",
     "ghost-dark":
       "bg-[linear-gradient(180deg,rgba(27,40,89,0.9)_0%,rgba(17,26,62,0.96)_100%)] text-[#f4efe5] shadow-[inset_0_0_0_1px_rgba(148,195,242,0.18),inset_0_1px_0_rgba(255,255,255,0.12),0_6px_16px_-8px_rgba(8,17,58,0.55)] hover:text-[#111834]",
   }[variant];
@@ -129,9 +129,7 @@ export function RoundIconButton({
   tone?: "light" | "dark";
   className?: string;
 }) {
-  const cls = `group relative isolate grid size-11 shrink-0 place-items-center overflow-hidden rounded-full bg-[linear-gradient(180deg,#1b2859_0%,#111a3e_100%)] text-[#f4efe5] shadow-[inset_0_0_0_1px_rgba(148,195,242,0.16),inset_0_1px_0_rgba(255,255,255,0.12),0_6px_14px_-6px_rgba(8,17,58,0.65)] transition-[color,transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-[#111834] active:scale-[0.96] disabled:opacity-35 ${
-    tone === "dark" ? "backdrop-blur-md" : ""
-  } ${className}`;
+  const cls = `group relative isolate grid size-11 shrink-0 place-items-center overflow-hidden rounded-full bg-[linear-gradient(180deg,#1b2859_0%,#111a3e_100%)] text-[#f4efe5] shadow-[inset_0_0_0_1px_rgba(148,195,242,0.16),inset_0_1px_0_rgba(255,255,255,0.12),0_6px_14px_-6px_rgba(8,17,58,0.65)] transition-[color,transform,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-[#111834] active:scale-[0.96] disabled:opacity-35 ${className}`;
   const inner = (
     <>
       <span
