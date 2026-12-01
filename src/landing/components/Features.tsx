@@ -11,6 +11,7 @@ import {
   type ItemTone,
 } from "@/lumina-ui";
 import { useReveal } from "@/shared/useReveal";
+import { SpotlightCard } from "./ui/SpotlightCard";
 
 type Tone = ItemTone;
 type Feature = {
@@ -92,16 +93,25 @@ export function Features() {
         <ul ref={ref} className="reveal mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {features.map((f, i) => (
             <li key={f.title}>
-              <ItemCard
-                tone={f.tone}
-                number={String(i + 1).padStart(2, "0")}
-                tag={f.tab}
-                icon={f.Icon}
-                title={f.title}
-                footer={f.ai && <Badge>Didukung AI</Badge>}
+              <SpotlightCard
+                className="h-full"
+                spotlightColor={
+                  f.tone === "gold"
+                    ? "rgba(240, 140, 75, 0.22)"
+                    : "rgba(99, 102, 241, 0.16)"
+                }
               >
-                {f.body}
-              </ItemCard>
+                <ItemCard
+                  tone={f.tone}
+                  number={String(i + 1).padStart(2, "0")}
+                  tag={f.tab}
+                  icon={f.Icon}
+                  title={f.title}
+                  footer={f.ai && <Badge>Didukung AI</Badge>}
+                >
+                  {f.body}
+                </ItemCard>
+              </SpotlightCard>
             </li>
           ))}
         </ul>

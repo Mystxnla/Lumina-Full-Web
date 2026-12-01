@@ -1,8 +1,8 @@
-import { FourStar, IconClose, IconMenu, RoundIconButton } from "@/lumina-ui";
-import { useEffect, useState } from "react";
-import { APP_NAME } from "@/config";
-import { ViewSwitch } from "@/shared/ViewSwitch";
-import { AuthButtons } from "./CtaButton";
+import type { CSSProperties } from "react";
+import { FourStar } from "@/lumina-ui";
+import { useNavigate } from "react-router";
+import { APP_NAME, ROUTES } from "@/config";
+import PillNav from "./ui/PillNav";
 
 export const NAV_LINKS = [
   { href: "#fitur", label: "Fitur" },
@@ -11,11 +11,23 @@ export const NAV_LINKS = [
   { href: "#faq", label: "FAQ" },
 ];
 
+const NAVY_PILL_STYLE = {
+  "--pn-tile": "linear-gradient(180deg, #1b2859 0%, #111a3e 100%)",
+  "--pn-tile-rim":
+    "inset 0 0 0 1px rgba(148, 195, 242, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 10px -4px rgba(0, 0, 0, 0.65)",
+  "--pn-edge": "rgba(148, 195, 242, 0.16)",
+  "--pn-rim": "rgba(255, 255, 255, 0.1)",
+} as CSSProperties;
+
 export function Logo({ className = "", dark }: { className?: string; dark?: boolean }) {
   return (
     <span className={`flex items-center gap-2 ${className}`}>
-      <FourStar size={22} className="text-gold" />
-      <span className={`font-display text-2xl tracking-wide ${dark ? "text-slate" : "text-paper"}`}>
+      <FourStar size={18} className="text-gold" />
+      <span
+        className={`text-sm font-semibold tracking-[0.18em] uppercase ${
+          dark ? "text-slate" : "text-white"
+        }`}
+      >
         {APP_NAME}
       </span>
     </span>
@@ -23,86 +35,62 @@ export function Logo({ className = "", dark }: { className?: string; dark?: bool
 }
 
 export function Navbar() {
-  const [open, setOpen] = useState(false);
+  const navigate = useNavigate();
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    const onResize = () => window.innerWidth >= 1024 && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    window.addEventListener("resize", onResize);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("resize", onResize);
-    };
-  }, [open]);
+  const authItems = [
+    { label: "Masuk", href: ROUTES.login },
+    { label: "Mulai Gratis", href: ROUTES.register },
+  ];
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/10 bg-night-950/55 backdrop-blur-md">
-      <nav
-        className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between gap-4 px-5"
-        aria-label="Navigasi utama"
-      >
-        <a
-          href="#"
-          className="flex min-h-11 items-center"
-          aria-label={`${APP_NAME}, ke atas halaman`}
-        >
-          <Logo />
-        </a>
-        <ul className="hidden items-center gap-1 lg:flex">
-          {NAV_LINKS.map((l) => (
-            <li key={l.href}>
-              <a
-                href={l.href}
-                className="inline-flex min-h-11 items-center px-4 font-display text-[15px] text-paper/85 transition hover:text-gold"
-              >
-                {l.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <div className="flex items-center gap-2 sm:gap-3">
-          <ViewSwitch className="hidden lg:block" />
-          <AuthButtons compact />
-          <RoundIconButton
-            tone="dark"
-            label={open ? "Tutup menu" : "Buka menu"}
-            expanded={open}
-            controls="menu-hp"
-            onClick={() => setOpen((v) => !v)}
-            className="lg:hidden"
-          >
-            {open ? <IconClose className="size-5" /> : <IconMenu className="size-5" />}
-          </RoundIconButton>
+    <header className="fixed inset-x-0 top-4 z-50 px-5">
+      <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-3">
+        <div className="flex flex-1 justify-start">
+          <PillNav
+            logo={<FourStar size={20} className="text-gold" />}
+            logoAlt={`${APP_NAME}, ke atas halaman`}
+            logoHref="#"
+            items={NAV_LINKS}
+            itemStyle="pill"
+            hoverEffect="fill"
+            indicator="dot"
+            layout="split"
+            surface="glass"
+            size="md"
+            barColor="rgba(13, 21, 52, 0.84)"
+            highlightColor="#ffd780"
+            highlightTextColor="#111834"
+            textColor="#f4efe5"
+            style={NAVY_PILL_STYLE}
+            ariaLabel="Navigasi utama"
+          />
         </div>
-      </nav>
 
-      {open && (
-        <div
-          id="menu-hp"
-          className="border-t border-white/10 bg-night-950/95 px-5 pt-4 pb-5 lg:hidden"
-        >
-          <ViewSwitch className="mb-2" />
-          <div className="mb-2 flex gap-2 sm:hidden">
-            <AuthButtons />
-          </div>
-          <ul>
-            {NAV_LINKS.map((l) => (
-              <li key={l.href}>
-                <a
-                  href={l.href}
-                  onClick={() => setOpen(false)}
-                  className="flex min-h-12 items-center gap-3 border-b border-white/10 font-display text-lg text-paper"
-                >
-                  <FourStar size={10} className="text-gold" />
-                  {l.label}
-                </a>
-              </li>
-            ))}
-          </ul>
+        <div className="shrink-0">
+          <PillNav
+            items={authItems}
+            itemStyle="pill"
+            hoverEffect="fill"
+            indicator="none"
+            layout="joined"
+            surface="glass"
+            size="md"
+            collapse="never"
+            barColor="rgba(13, 21, 52, 0.84)"
+            highlightColor="#ffd780"
+            highlightTextColor="#111834"
+            textColor="#f4efe5"
+            style={NAVY_PILL_STYLE}
+            ariaLabel="Akun"
+            onItemClick={(item: { href?: string }, _index: number, event: MouseEvent) => {
+              if (item.href && item.href.startsWith("/")) {
+                event.preventDefault();
+                navigate(item.href);
+              }
+            }}
+          />
         </div>
-      )}
+      </div>
     </header>
   );
 }
