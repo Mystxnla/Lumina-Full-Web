@@ -311,12 +311,27 @@ export function ShellLayout() {
 
           <div className="flex items-center gap-2.5">
             {user?.role === "ADMIN" && (
-              <Link
-                to="/admin"
-                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#ffd780]/15 px-3 font-display text-xs text-[#ffd780] ring-1 ring-[#ffd780]/35 transition hover:bg-[#ffd780]/25"
-              >
-                Admin
-              </Link>
+              <PillNav
+                items={[{ label: "Admin", href: "/admin" }]}
+                itemStyle="pill"
+                hoverEffect="fill"
+                indicator="none"
+                layout="joined"
+                surface="glass"
+                size="sm"
+                collapse="never"
+                intro={false}
+                barColor="rgba(13, 21, 52, 0.88)"
+                highlightColor="#ffd780"
+                highlightTextColor="#111834"
+                textColor="#ffd780"
+                style={APP_NAVY_PILL_STYLE}
+                ariaLabel="Panel admin"
+                onItemClick={(_item: unknown, _index: number, event: MouseEvent) => {
+                  event.preventDefault();
+                  navigate("/admin");
+                }}
+              />
             )}
 
             <RoundIconButton tone="dark" label="Panduan tur aplikasi" onClick={openTourGuide}>

@@ -1,7 +1,16 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { FourStar, IconClose } from "@/lumina-ui";
+import PillNav from "@/landing/components/ui/PillNav";
 import { api } from "../api";
 import type { ChatMessage } from "../types";
+
+const CHAT_PILL_STYLE = {
+  "--pn-tile": "linear-gradient(180deg, #1b2859 0%, #111a3e 100%)",
+  "--pn-tile-rim":
+    "inset 0 0 0 1px rgba(148, 195, 242, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 10px -4px rgba(0, 0, 0, 0.65)",
+  "--pn-edge": "rgba(148, 195, 242, 0.18)",
+  "--pn-rim": "rgba(255, 255, 255, 0.1)",
+} as CSSProperties;
 
 type UiMessage = ChatMessage & {
   id: string;
@@ -249,17 +258,33 @@ export function LuminaChatWidget() {
         </section>
       )}
 
-      {/* Floating Trigger Button */}
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        aria-label={open ? "Tutup Asisten Lumina" : "Buka Asisten Lumina"}
-        className="ml-auto flex h-12 items-center gap-2.5 rounded-full bg-[#0e142d] px-4 text-sm font-medium text-white shadow-lg ring-1 ring-[#ffd780]/35 transition hover:bg-[#1a244c] active:scale-[0.98]"
-      >
-        <IconChat className="size-4.5 text-[#ffd780]" />
-        <span className="font-display">{open ? "Tutup" : "Tanya Lumina"}</span>
-      </button>
+      {/* Floating Trigger Button bergaya PillNav */}
+      <div className="ml-auto w-fit">
+        <PillNav
+          items={[
+            {
+              label: open ? "Tutup" : "Tanya Lumina",
+              icon: <IconChat className="size-4" />,
+              ariaLabel: open ? "Tutup Asisten Lumina" : "Buka Asisten Lumina",
+            },
+          ]}
+          itemStyle="pill"
+          hoverEffect="fill"
+          indicator="none"
+          layout="joined"
+          surface="glass"
+          size="md"
+          collapse="never"
+          intro={false}
+          barColor="rgba(13, 21, 52, 0.88)"
+          highlightColor="#ffd780"
+          highlightTextColor="#111834"
+          textColor="#f4efe5"
+          style={CHAT_PILL_STYLE}
+          ariaLabel="Asisten Lumina"
+          onItemClick={() => setOpen((v) => !v)}
+        />
+      </div>
     </div>
   );
 }
