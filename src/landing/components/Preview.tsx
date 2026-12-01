@@ -49,7 +49,7 @@ export function Preview() {
                 className="pixel-art absolute inset-0 -z-10 h-full w-full object-cover object-center opacity-90"
               />
               <div className="absolute inset-0 -z-10 bg-[#111834]/35" aria-hidden="true" />
-              <BrowserMockup url="lumina.app/peta">
+              <BrowserMockup url="nala.app/peta">
                 <ScaledFrame width={SHOT_W} height={SHOT_H}>
                   <MapShot />
                 </ScaledFrame>

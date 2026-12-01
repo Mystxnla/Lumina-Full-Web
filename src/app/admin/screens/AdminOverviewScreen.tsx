@@ -39,7 +39,7 @@ export function AdminOverviewScreen() {
   if (overview.loading && !overview.data) {
     return (
       <div>
-        <AdminPageHeader title="Overview" description="Ringkasan aktivitas dan kesiapan konten Lumina" />
+        <AdminPageHeader title="Overview" description="Ringkasan aktivitas dan kesiapan konten Nala" />
         <AdminSkeleton rows={6} />
       </div>
     );

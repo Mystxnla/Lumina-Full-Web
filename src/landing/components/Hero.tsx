@@ -174,7 +174,7 @@ export function Hero() {
         <ContainerScroll3D>
           <div className="relative">
             <BrowserMockup
-              url="lumina.app/bab/pu-1/latsol"
+              url="nala.app/bab/pu-1/latsol"
               className="absolute top-14 left-0 hidden w-[44%] -rotate-3 opacity-95 lg:block"
             >
               <ScaledFrame width={SHOT_W} height={SHOT_H}>
@@ -182,7 +182,7 @@ export function Hero() {
               </ScaledFrame>
             </BrowserMockup>
             <BrowserMockup
-              url="lumina.app/kelemahan"
+              url="nala.app/kelemahan"
               className="absolute top-14 right-0 hidden w-[44%] rotate-3 opacity-95 lg:block"
             >
               <ScaledFrame width={SHOT_W} height={SHOT_H}>
@@ -190,7 +190,7 @@ export function Hero() {
               </ScaledFrame>
             </BrowserMockup>
             <BrowserMockup
-              url="lumina.app/peta"
+              url="nala.app/peta"
               className="relative z-10 mx-auto max-w-[860px] shadow-[0_24px_80px_rgba(0,0,0,0.45)]"
             >
               <ScaledFrame width={SHOT_W} height={SHOT_H}>
@@ -200,7 +200,7 @@ export function Hero() {
           </div>
         </ContainerScroll3D>
         <p className="sr-only">
-          Contoh tampilan aplikasi Lumina di desktop: peta wilayah pixel art, latsol dengan X-Ray
+          Contoh tampilan aplikasi Nala di desktop: peta wilayah pixel art, latsol dengan X-Ray
           Kesalahan, dan peta kelemahan.
         </p>
       </div>

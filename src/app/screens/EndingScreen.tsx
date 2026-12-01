@@ -130,7 +130,7 @@ export function NotFoundScreen() {
         <div>
           <FourStar size={32} className="mx-auto text-[#ffd780]" />
           <h1 className="mt-4 text-3xl text-paper">Halaman tidak ditemukan</h1>
-          <p className="mt-2 text-sky-100/80">Halaman yang kamu cari tidak tersedia di Lumina.</p>
+          <p className="mt-2 text-sky-100/80">Halaman yang kamu cari tidak tersedia di Nala.</p>
           <button
             type="button"
             className="px-btn-gold mt-6 inline-flex h-12 items-center px-6 font-display text-sm"

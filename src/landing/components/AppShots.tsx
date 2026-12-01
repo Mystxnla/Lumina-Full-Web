@@ -22,7 +22,7 @@ function MiniSidebar({ active }: { active: "peta" | "kelemahan" }) {
   return (
     <aside className="flex h-full w-[250px] shrink-0 flex-col gap-6 bg-gradient-to-b from-night-950 to-night-800 px-5 pt-6 pb-5 text-paper">
       <p className="flex items-center gap-2 font-display text-2xl">
-        <FourStar size={20} className="text-gold" /> Lumina
+        <FourStar size={20} className="text-gold" /> Nala
       </p>
       <div className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
         <p className="text-[11px] font-bold tracking-[0.2em] text-gold uppercase">Tujuan</p>
@@ -77,7 +77,7 @@ export function MapShot() {
       <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/10 bg-[#0e142d] px-6">
         <div className="flex items-center gap-3">
           <FourStar size={16} className="text-[#ffd780]" />
-          <span className="font-display text-xl text-paper">Lumina</span>
+          <span className="font-display text-xl text-paper">Nala</span>
           <span className="rounded-full bg-white/5 px-3 py-1 text-xs text-sky-100/80 ring-1 ring-white/10">
             Institut Teknologi Bandung · <strong className="text-[#ffd780]">740/810 XP</strong>
           </span>

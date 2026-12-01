@@ -59,7 +59,7 @@ export function TryoutLobbyScreen() {
                 Simulasi CBT UTBK-SNBT
               </p>
               <h1 className="mt-1 text-2xl leading-tight text-paper sm:text-3xl">
-                Tryout UTBK Lumina
+                Tryout UTBK Nala
               </h1>
               <p className="mt-0.5 truncate text-sm text-[#e3eefb]/85">
                 Target: <strong className="text-paper">{campusName}</strong>

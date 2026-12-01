@@ -19,7 +19,7 @@ const WELCOME_MSG: UiMessage = {
   id: "welcome",
   role: "assistant",
   content:
-    "Halo! Aku Asisten Lumina. Kamu bisa tanya seputar fitur Lumina, strategi & materi UTBK/SNBT, atau info kampus tujuanmu.",
+    "Halo! Aku Asisten Nala. Kamu bisa tanya seputar fitur Nala, strategi & materi UTBK/SNBT, atau info kampus tujuanmu.",
   inScope: true,
 };
 
@@ -109,7 +109,7 @@ export function LuminaChatWidget() {
         },
       ]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal menghubungi Asisten Lumina.");
+      setError(err instanceof Error ? err.message : "Gagal menghubungi Asisten Nala.");
     } finally {
       setBusy(false);
     }
@@ -129,7 +129,7 @@ export function LuminaChatWidget() {
     <div className="fixed right-4 bottom-4 z-40 sm:right-6 sm:bottom-6">
       {open && (
         <section
-          aria-label="Asisten Lumina"
+          aria-label="Asisten Nala"
           className="mb-3 flex h-[min(74svh,520px)] w-[min(92vw,380px)] flex-col overflow-hidden rounded-2xl border border-[#d8c9a3] bg-[#f8f6f1] shadow-2xl"
           style={{
             fontFamily: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif',
@@ -142,8 +142,8 @@ export function LuminaChatWidget() {
                 <FourStar size={14} />
               </span>
               <div>
-                <p className="font-display text-sm leading-tight text-white">Asisten Lumina</p>
-                <p className="text-xs text-sky-100/70">Khusus seputar Lumina & UTBK</p>
+                <p className="font-display text-sm leading-tight text-white">Asisten Nala</p>
+                <p className="text-xs text-sky-100/70">Khusus seputar Nala & UTBK</p>
               </div>
             </div>
             <div className="flex items-center gap-1">
@@ -233,7 +233,7 @@ export function LuminaChatWidget() {
               maxLength={400}
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Tanya seputar Lumina atau UTBK..."
+              placeholder="Tanya seputar Nala atau UTBK..."
               disabled={busy}
               className="h-9 flex-1 rounded-lg border border-[#ddd6c7] bg-[#f8f6f1] px-3 text-sm text-[#1f2636] outline-none placeholder:text-[#8d94a3] focus:border-[#0e142d] focus:bg-white disabled:opacity-60"
             />
@@ -254,7 +254,7 @@ export function LuminaChatWidget() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-label={open ? "Tutup Asisten Lumina" : "Buka Asisten Lumina"}
+        aria-label={open ? "Tutup Asisten Nala" : "Buka Asisten Nala"}
         className="group relative isolate ml-auto inline-flex h-11 items-center rounded-full bg-[#0d1534] p-[4px] shadow-[inset_0_0_0_1px_rgba(148,195,242,0.18),0_14px_30px_-14px_rgba(0,0,0,0.8)] transition-transform duration-200 active:scale-[0.97]"
       >
         <span className="relative isolate inline-flex h-full items-center gap-2 overflow-hidden rounded-full bg-[linear-gradient(180deg,#1b2859_0%,#111a3e_100%)] px-4 font-display text-sm text-[#f4efe5] shadow-[inset_0_0_0_1px_rgba(148,195,242,0.14),inset_0_1px_0_rgba(255,255,255,0.12)] transition-colors duration-300 group-hover:text-[#111834]">
@@ -263,7 +263,7 @@ export function LuminaChatWidget() {
             className="pointer-events-none absolute top-full left-1/2 -z-10 aspect-square w-[160%] -translate-x-1/2 -translate-y-1/2 scale-0 rounded-full bg-[#ffd780] transition-transform duration-450 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-100"
           />
           <FourStar size={16} className="relative z-10 shrink-0" />
-          <span className="relative z-10">{open ? "Tutup" : "Tanya Lumina"}</span>
+          <span className="relative z-10">{open ? "Tutup" : "Tanya Nala"}</span>
         </span>
       </button>
     </div>

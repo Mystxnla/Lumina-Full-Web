@@ -40,7 +40,7 @@ export function TaglineReveal() {
   return (
     <section
       ref={sectionRef}
-      aria-label="Prinsip belajar Lumina"
+      aria-label="Prinsip belajar Nala"
       className="bg-paper px-5 py-20 sm:py-28"
     >
       <div className="mx-auto max-w-[680px] text-center">

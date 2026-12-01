@@ -71,7 +71,7 @@ export function Reasons() {
 
         <div className="relative z-10 mx-auto max-w-xl text-center lg:absolute lg:inset-0 lg:flex lg:flex-col lg:items-center lg:justify-center">
           <Eyebrow dark center>
-            Kenapa Lumina
+            Kenapa Nala
           </Eyebrow>
           <h2
             id="alasan-title"

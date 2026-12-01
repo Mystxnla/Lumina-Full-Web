@@ -3,7 +3,7 @@ import { FourStar } from "../art/shapes";
 
 /** Bingkai jendela browser desktop untuk menampilkan cuplikan aplikasi. */
 export function BrowserMockup({
-  url = "lumina.app",
+  url = "nala.app",
   children,
   className = "",
 }: {

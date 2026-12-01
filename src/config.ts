@@ -1,5 +1,5 @@
 // Satu tempat untuk nama aplikasi dan konfigurasi.
-export const APP_NAME = "Lumina";
+export const APP_NAME = "Nala";
 
 const rawAdminSlug = (import.meta.env.VITE_ADMIN_PORTAL_SLUG as string | undefined)
   ?.trim()

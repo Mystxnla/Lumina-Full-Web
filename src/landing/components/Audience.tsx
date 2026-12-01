@@ -48,7 +48,7 @@ export function Audience() {
               Dibuat <span className="text-gold-deep">untuk siapa?</span>
             </>
           }
-          intro="Lumina dirancang untuk siswa yang menyiapkan UTBK, dan cukup jelas untuk dipahami penguji dalam sekali demo."
+          intro="Nala dirancang untuk siswa yang menyiapkan UTBK, dan cukup jelas untuk dipahami penguji dalam sekali demo."
         />
 
         <div ref={ref} className="reveal mt-14 grid gap-6 lg:grid-cols-2">
@@ -86,7 +86,7 @@ export function Audience() {
                 ))}
               </ul>
               <BrowserMockup
-                url={i === 0 ? "lumina.app/peta" : "lumina.app/bab/pu-1/latsol"}
+                url={i === 0 ? "nala.app/peta" : "nala.app/bab/pu-1/latsol"}
                 className={`absolute -bottom-16 w-[86%] sm:w-[78%] ${i === 0 ? "-right-6 rotate-3" : "-left-6 -rotate-3"}`}
               >
                 <ScaledFrame width={SHOT_W} height={SHOT_H}>

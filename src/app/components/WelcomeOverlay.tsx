@@ -31,7 +31,7 @@ export function WelcomeOverlay() {
     <Dialog
       open={open}
       onClose={close}
-      title="Alur belajar Lumina"
+      title="Alur belajar Nala"
       confirmLabel="Mulai perjalanan"
       onConfirm={close}
     >

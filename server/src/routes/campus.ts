@@ -8,7 +8,7 @@ import { buildMeResponse } from "../services/progress.js";
 
 const router = Router();
 
-const CAMPUS_SOURCE = "Data kampus & jurusan Lumina (PostgreSQL).";
+const CAMPUS_SOURCE = "Data kampus & jurusan Nala (PostgreSQL).";
 
 const saveCampusSchema = z.object({
   campusId: z.string().min(1),
