@@ -1,5 +1,6 @@
 import type { Question, User, UserChapterProgress } from "@prisma/client";
 import { prisma } from "../lib/prisma.js";
+import { HttpError } from "../middleware/errorHandler.js";
 
 export const BELAJAR_XP = 20;
 export const LATSOL_XP_BY_STARS = [0, 20, 30, 40] as const;
@@ -63,9 +64,13 @@ export function nextRoute(
 
 export async function buildMeResponse(userId: string) {
   const [user, diagCount] = await Promise.all([
-    prisma.user.findUniqueOrThrow({ where: { id: userId } }),
+    prisma.user.findUnique({ where: { id: userId } }),
     prisma.diagnosticResult.count({ where: { userId } }),
   ]);
+
+  if (!user) {
+    throw new HttpError(401, "Sesi kamu berakhir, silakan masuk lagi.");
+  }
 
   const diagnosticDone = diagCount > 0;
   return {

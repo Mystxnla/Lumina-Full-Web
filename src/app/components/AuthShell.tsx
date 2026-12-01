@@ -19,6 +19,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
           src="/images/pixel-library.jpg"
           alt=""
           aria-hidden="true"
+          decoding="async"
           className="pixel-art pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover object-center"
         />
         <div

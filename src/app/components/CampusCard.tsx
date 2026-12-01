@@ -32,6 +32,7 @@ export function CampusCard({
             alt=""
             className="h-full w-full object-contain"
             loading="lazy"
+            decoding="async"
           />
         ) : (
           <span className="font-display text-xs text-slate">{campus.short}</span>

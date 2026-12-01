@@ -18,7 +18,9 @@ const STAGE_LABEL: Record<StageKey, string> = {
 export function ChapterScreen() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
-  const { data, error, loading, reload } = useApi(() => api.getChapter(id), [id]);
+  const { data, error, loading, reload } = useApi(() => api.getChapter(id), [id], {
+    cacheKey: id ? `chapter:${id}` : null,
+  });
 
   const nextStage =
     data?.stages.find((s) => s.status === "available")?.key ??

@@ -18,7 +18,7 @@ import {
 import { ViewSwitch } from "@/shared/ViewSwitch";
 import { TOUR_STORAGE_KEY, TourGuide } from "../components/TourGuide";
 import { LuminaChatWidget } from "../components/LuminaChatWidget";
-import { api } from "../api";
+import { api, prefetchCache } from "../api";
 import { useAuth } from "../auth/AuthProvider";
 import { useApi } from "../hooks";
 
@@ -98,6 +98,19 @@ const APP_NAVY_PILL_STYLE = {
   "--pn-rim": "rgba(255, 255, 255, 0.1)",
 } as CSSProperties;
 
+function prefetchRouteData(to: string) {
+  if (to === "/peta" || to === "/tryout") {
+    prefetchCache("map", () => api.getMap());
+    if (to === "/peta") prefetchCache("weakness", () => api.getWeakness());
+  } else if (to === "/pohon-skill") {
+    prefetchCache("skill-tree", () => api.getSkillTree());
+  } else if (to === "/logbook") {
+    prefetchCache("logbook", () => api.getLogbook());
+  } else if (to === "/kelemahan") {
+    prefetchCache("weakness", () => api.getWeakness());
+  }
+}
+
 function SidebarContent({
   summary,
   onNavigate,
@@ -166,6 +179,8 @@ function SidebarContent({
               <NavLink
                 to={to}
                 onClick={onNavigate}
+                onMouseEnter={() => prefetchRouteData(to)}
+                onFocus={() => prefetchRouteData(to)}
                 className={({ isActive }) =>
                   `flex min-h-12 items-center gap-3 rounded-xl px-3.5 font-display text-sm transition-colors ${
                     isActive || (to === "/peta" && pathname.startsWith("/bab"))
@@ -212,9 +227,23 @@ export function ShellLayout() {
   const summary = useApi(
     () => (drawer ? api.getMap() : Promise.resolve(null)),
     [drawer],
+    { cacheKey: drawer ? "map" : null },
   );
 
   useEffect(() => setDrawer(false), [pathname]);
+
+  // Prefetch sunyi untuk tab navigasi lain saat idle agar perpindahan halaman pertama kali terasa instan.
+  useEffect(() => {
+    if (!user?.campusId) return;
+    const warm = () => {
+      prefetchCache("map", () => api.getMap());
+      prefetchCache("skill-tree", () => api.getSkillTree());
+      prefetchCache("logbook", () => api.getLogbook());
+      prefetchCache("weakness", () => api.getWeakness());
+    };
+    const t = window.setTimeout(warm, 900);
+    return () => window.clearTimeout(t);
+  }, [user?.campusId]);
 
   // Otomatis jalankan Tour Guide sekali saat pengguna pertama kali masuk ke /peta
   useEffect(() => {

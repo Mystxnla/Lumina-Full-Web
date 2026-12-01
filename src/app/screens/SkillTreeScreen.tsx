@@ -115,7 +115,9 @@ function BranchSection({ branch }: { branch: SkillBranch }) {
 
 /** Pohon keahlian bergaya konstelasi navy & emas. */
 export function SkillTreeScreen() {
-  const { data, error, loading, reload } = useApi(() => api.getSkillTree());
+  const { data, error, loading, reload } = useApi(() => api.getSkillTree(), [], {
+    cacheKey: "skill-tree",
+  });
   const active = data?.branches.filter((b) => b.implemented) ?? [];
   const soon = data?.branches.filter((b) => !b.implemented) ?? [];
 

@@ -1,6 +1,7 @@
 import { QuestionKind, UserRole } from "@prisma/client";
 import { Router } from "express";
 import { z } from "zod";
+import { invalidateCurriculumCache } from "../lib/curriculumCache.js";
 import { prisma } from "../lib/prisma.js";
 import { HttpError } from "../middleware/errorHandler.js";
 import { requireAdmin, requireAuth } from "../middleware/requireAuth.js";
@@ -8,6 +9,10 @@ import { getAiStatus, testAiConnection } from "../services/ai.js";
 
 const router = Router();
 router.use(requireAuth, requireAdmin);
+router.use((req, _res, next) => {
+  if (req.method !== "GET") invalidateCurriculumCache();
+  next();
+});
 
 const slugId = z
   .string()

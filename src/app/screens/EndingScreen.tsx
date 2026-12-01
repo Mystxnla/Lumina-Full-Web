@@ -12,7 +12,9 @@ import { AppScreen } from "../layouts/AppLayout";
 
 /** S11 Layar ending bergaya 16-bit JRPG Pixel Sunset Castle. */
 export function EndingScreen() {
-  const { data, error, loading, reload } = useApi(() => api.getEnding());
+  const { data, error, loading, reload } = useApi(() => api.getEnding(), [], {
+    cacheKey: "ending",
+  });
   const { logout } = useAuth();
   const navigate = useNavigate();
 

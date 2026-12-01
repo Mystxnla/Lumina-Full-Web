@@ -94,7 +94,9 @@ function EntryCard({ entry }: { entry: LogbookEntry }) {
 
 /** Logbook perjalanan bergaya konstelasi navy & emas. */
 export function LogbookScreen() {
-  const { data, error, loading, reload } = useApi(() => api.getLogbook());
+  const { data, error, loading, reload } = useApi(() => api.getLogbook(), [], {
+    cacheKey: "logbook",
+  });
   const navigate = useNavigate();
 
   return (

@@ -14,8 +14,12 @@ import type { StageSubmitResult } from "../types";
 export function LearnScreen() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
-  const chapter = useApi(() => api.getChapter(id), [id]);
-  const questions = useApi(() => api.getQuestions(id, "belajar"), [id]);
+  const chapter = useApi(() => api.getChapter(id), [id], {
+    cacheKey: id ? `chapter:${id}` : null,
+  });
+  const questions = useApi(() => api.getQuestions(id, "belajar"), [id], {
+    cacheKey: id ? `questions:${id}:belajar` : null,
+  });
   const [phase, setPhase] = useState<"cards" | "warmup">("cards");
   const [card, setCard] = useState(0);
   const [result, setResult] = useState<StageSubmitResult | null>(null);

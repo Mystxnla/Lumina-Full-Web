@@ -8,7 +8,9 @@ import { useAuth } from "../auth/AuthProvider";
 
 /** S4 Peta kelemahan bergaya konstelasi navy & emas. */
 export function WeaknessScreen() {
-  const { data, error, loading, reload } = useApi(() => api.getWeakness());
+  const { data, error, loading, reload } = useApi(() => api.getWeakness(), [], {
+    cacheKey: "weakness",
+  });
   const navigate = useNavigate();
   const { user } = useAuth();
   const weak = data?.items.filter((i) => i.percent < WEAK_THRESHOLD).length ?? 0;

@@ -67,7 +67,7 @@ export function CampusCrestSticker({
       aria-hidden="true"
     >
       {logoSrc ? (
-        <img src={logoSrc} alt="" className="h-full w-full object-contain" />
+        <img src={logoSrc} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain" />
       ) : (
         campusInitials(campusName)
       )}

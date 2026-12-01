@@ -1,4 +1,8 @@
 import { Router } from "express";
+import {
+  getCachedChaptersWithSubtest,
+  getCachedSubtestsWithChapters,
+} from "../lib/curriculumCache.js";
 import { prisma } from "../lib/prisma.js";
 import { HttpError } from "../middleware/errorHandler.js";
 import { requireAuth } from "../middleware/requireAuth.js";
@@ -10,16 +14,18 @@ router.get("/map", requireAuth, async (req, res, next) => {
   try {
     const userId = req.session.userId!;
     const [user, subtests, progressRows] = await Promise.all([
-      prisma.user.findUniqueOrThrow({
+      prisma.user.findUnique({
         where: { id: userId },
         include: { campus: true, major: true },
       }),
-      prisma.subtest.findMany({
-        orderBy: { orderIndex: "asc" },
-        include: { chapters: { orderBy: { orderIndex: "asc" } } },
-      }),
+      getCachedSubtestsWithChapters(),
       prisma.userChapterProgress.findMany({ where: { userId } }),
     ]);
+
+    if (!user) {
+      req.session.destroy(() => {});
+      throw new HttpError(401, "Sesi kamu berakhir, silakan masuk lagi.");
+    }
 
     const progressMap = new Map(progressRows.map((p) => [p.chapterId, p]));
     let chaptersDone = 0;
@@ -76,10 +82,7 @@ router.get("/skill-tree", requireAuth, async (req, res, next) => {
   try {
     const userId = req.session.userId!;
     const [subtests, progressRows] = await Promise.all([
-      prisma.subtest.findMany({
-        orderBy: { orderIndex: "asc" },
-        include: { chapters: { orderBy: { orderIndex: "asc" } } },
-      }),
+      getCachedSubtestsWithChapters(),
       prisma.userChapterProgress.findMany({ where: { userId } }),
     ]);
 
@@ -124,10 +127,7 @@ router.get("/logbook", requireAuth, async (req, res, next) => {
   try {
     const userId = req.session.userId!;
     const [chapters, progressRows] = await Promise.all([
-      prisma.chapter.findMany({
-        orderBy: { orderIndex: "asc" },
-        include: { subtest: true },
-      }),
+      getCachedChaptersWithSubtest(),
       prisma.userChapterProgress.findMany({ where: { userId } }),
     ]);
 

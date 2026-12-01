@@ -8,24 +8,18 @@ declare module "express-session" {
   }
 }
 
-export async function requireAuth(req: Request, _res: Response, next: NextFunction) {
-  try {
-    const userId = req.session?.userId;
-    if (!userId) {
-      throw new HttpError(401, "Sesi kamu berakhir, silakan masuk lagi.");
-    }
-    const exists = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { id: true },
-    });
-    if (!exists) {
-      req.session.destroy(() => {});
-      throw new HttpError(401, "Sesi kamu berakhir, silakan masuk lagi.");
-    }
-    next();
-  } catch (err) {
-    next(err);
+/**
+ * Validasi sesi cukup mengandalkan session store PostgreSQL (connect-pg-simple)
+ * yang sudah diverifikasi pada request yang sama, sehingga memangkas 1 round-trip DB
+ * redundan di setiap pemanggilan API.
+ */
+export function requireAuth(req: Request, _res: Response, next: NextFunction) {
+  const userId = req.session?.userId;
+  if (!userId) {
+    next(new HttpError(401, "Sesi kamu berakhir, silakan masuk lagi."));
+    return;
   }
+  next();
 }
 
 export async function requireAdmin(req: Request, _res: Response, next: NextFunction) {

@@ -20,7 +20,7 @@ const LEVEL_TONE = {
 
 export function TryoutLobbyScreen() {
   const navigate = useNavigate();
-  const map = useApi(() => api.getMap());
+  const map = useApi(() => api.getMap(), [], { cacheKey: "map" });
   const attempts = useMemo(() => loadTryoutAttempts(), []);
 
   const campusName = map.data?.campusName || "Kampus tujuan";
@@ -44,6 +44,7 @@ export function TryoutLobbyScreen() {
               }
             }}
             alt=""
+            decoding="async"
             className="h-full w-full object-cover object-center opacity-75"
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#111834]/95 via-[#111834]/78 to-[#111834]/35" />

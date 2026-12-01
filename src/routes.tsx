@@ -1,31 +1,82 @@
+import { Suspense, lazy, type ComponentType, type ReactNode } from "react";
 import { Outlet, ScrollRestoration, createBrowserRouter } from "react-router";
 import { ADMIN_PORTAL_SLUG } from "./config";
-import { LandingPage } from "./landing/LandingPage";
 import { ProtectedRoute } from "./app/auth/ProtectedRoute";
+import { ScreenLoading } from "./app/components/ScreenState";
 import { AppLayout } from "./app/layouts/AppLayout";
-import { ShellLayout } from "./app/layouts/ShellLayout";
-import { CampusScreen } from "./app/screens/CampusScreen";
-import { ChapterScreen } from "./app/screens/ChapterScreen";
-import { DiagnosticScreen } from "./app/screens/DiagnosticScreen";
-import { EndingScreen, NotFoundScreen } from "./app/screens/EndingScreen";
-import { LearnScreen } from "./app/screens/LearnScreen";
-import { LoginScreen } from "./app/screens/LoginScreen";
-import { RegisterScreen } from "./app/screens/RegisterScreen";
-import { MapScreen } from "./app/screens/MapScreen";
-import { SkillTreeScreen } from "./app/screens/SkillTreeScreen";
-import { LogbookScreen } from "./app/screens/LogbookScreen";
-import { RecommendScreen } from "./app/screens/RecommendScreen";
-import { StageScreen } from "./app/screens/StageScreen";
-import { TryoutExamScreen } from "./app/screens/TryoutExamScreen";
-import { TryoutLobbyScreen } from "./app/screens/TryoutLobbyScreen";
-import { WeaknessScreen } from "./app/screens/WeaknessScreen";
-import { AdminLayout } from "./app/admin/AdminLayout";
-import { AdminCampusesScreen } from "./app/admin/screens/AdminCampusesScreen";
-import { AdminCurriculumScreen } from "./app/admin/screens/AdminCurriculumScreen";
-import { AdminLoginScreen } from "./app/admin/screens/AdminLoginScreen";
-import { AdminOverviewScreen } from "./app/admin/screens/AdminOverviewScreen";
-import { AdminQuestionsScreen } from "./app/admin/screens/AdminQuestionsScreen";
-import { AdminUsersScreen } from "./app/admin/screens/AdminUsersScreen";
+
+// Helper untuk lazy-load named export tanpa boilerplate.
+function lazyNamed<T extends Record<string, ComponentType<any>>, K extends keyof T>(
+  loader: () => Promise<T>,
+  name: K,
+) {
+  return lazy(() => loader().then((m) => ({ default: m[name] })));
+}
+
+function withSuspense(node: ReactNode, dark = false) {
+  return <Suspense fallback={<ScreenLoading label="Memuat halaman" dark={dark} />}>{node}</Suspense>;
+}
+
+const LandingPage = lazyNamed(() => import("./landing/LandingPage"), "LandingPage");
+const ShellLayout = lazyNamed(() => import("./app/layouts/ShellLayout"), "ShellLayout");
+
+const LoginScreen = lazyNamed(() => import("./app/screens/LoginScreen"), "LoginScreen");
+const RegisterScreen = lazyNamed(() => import("./app/screens/RegisterScreen"), "RegisterScreen");
+const CampusScreen = lazyNamed(() => import("./app/screens/CampusScreen"), "CampusScreen");
+const DiagnosticScreen = lazyNamed(
+  () => import("./app/screens/DiagnosticScreen"),
+  "DiagnosticScreen",
+);
+const WeaknessScreen = lazyNamed(() => import("./app/screens/WeaknessScreen"), "WeaknessScreen");
+const RecommendScreen = lazyNamed(
+  () => import("./app/screens/RecommendScreen"),
+  "RecommendScreen",
+);
+const MapScreen = lazyNamed(() => import("./app/screens/MapScreen"), "MapScreen");
+const TryoutLobbyScreen = lazyNamed(
+  () => import("./app/screens/TryoutLobbyScreen"),
+  "TryoutLobbyScreen",
+);
+const TryoutExamScreen = lazyNamed(
+  () => import("./app/screens/TryoutExamScreen"),
+  "TryoutExamScreen",
+);
+const SkillTreeScreen = lazyNamed(
+  () => import("./app/screens/SkillTreeScreen"),
+  "SkillTreeScreen",
+);
+const LogbookScreen = lazyNamed(() => import("./app/screens/LogbookScreen"), "LogbookScreen");
+const ChapterScreen = lazyNamed(() => import("./app/screens/ChapterScreen"), "ChapterScreen");
+const LearnScreen = lazyNamed(() => import("./app/screens/LearnScreen"), "LearnScreen");
+const StageScreen = lazyNamed(() => import("./app/screens/StageScreen"), "StageScreen");
+const EndingScreen = lazyNamed(() => import("./app/screens/EndingScreen"), "EndingScreen");
+const NotFoundScreen = lazyNamed(() => import("./app/screens/EndingScreen"), "NotFoundScreen");
+
+const AdminLayout = lazyNamed(() => import("./app/admin/AdminLayout"), "AdminLayout");
+const AdminLoginScreen = lazyNamed(
+  () => import("./app/admin/screens/AdminLoginScreen"),
+  "AdminLoginScreen",
+);
+const AdminOverviewScreen = lazyNamed(
+  () => import("./app/admin/screens/AdminOverviewScreen"),
+  "AdminOverviewScreen",
+);
+const AdminUsersScreen = lazyNamed(
+  () => import("./app/admin/screens/AdminUsersScreen"),
+  "AdminUsersScreen",
+);
+const AdminCurriculumScreen = lazyNamed(
+  () => import("./app/admin/screens/AdminCurriculumScreen"),
+  "AdminCurriculumScreen",
+);
+const AdminQuestionsScreen = lazyNamed(
+  () => import("./app/admin/screens/AdminQuestionsScreen"),
+  "AdminQuestionsScreen",
+);
+const AdminCampusesScreen = lazyNamed(
+  () => import("./app/admin/screens/AdminCampusesScreen"),
+  "AdminCampusesScreen",
+);
 
 function Root() {
   return (
@@ -46,25 +97,23 @@ export const router = createBrowserRouter(
     {
       Component: Root,
       children: [
-        { path: "/", Component: LandingPage },
+        { path: "/", element: withSuspense(<LandingPage />) },
         {
           Component: AppLayout,
           children: [
-            { path: "masuk", Component: LoginScreen },
-            { path: "daftar", Component: RegisterScreen },
+            { path: "masuk", element: withSuspense(<LoginScreen />, true) },
+            { path: "daftar", element: withSuspense(<RegisterScreen />, true) },
             {
               path: "kampus",
               element: (
-                <ProtectedRoute>
-                  <CampusScreen />
-                </ProtectedRoute>
+                <ProtectedRoute>{withSuspense(<CampusScreen />)}</ProtectedRoute>
               ),
             },
             {
               path: "diagnostik",
               element: (
                 <ProtectedRoute requires={["campusDecision"]}>
-                  <DiagnosticScreen />
+                  {withSuspense(<DiagnosticScreen />, true)}
                 </ProtectedRoute>
               ),
             },
@@ -72,18 +121,18 @@ export const router = createBrowserRouter(
               // Layar dengan sidebar
               element: (
                 <ProtectedRoute requires={[...tested]}>
-                  <ShellLayout />
+                  {withSuspense(<ShellLayout />, true)}
                 </ProtectedRoute>
               ),
               children: [
-                { path: "kelemahan", Component: WeaknessScreen },
+                { path: "kelemahan", element: withSuspense(<WeaknessScreen />, true) },
                 // S13 Jalur B: rekomendasi kampus dari AI setelah diagnostik.
-                { path: "rekomendasi", Component: RecommendScreen },
+                { path: "rekomendasi", element: withSuspense(<RecommendScreen />, true) },
                 {
                   path: "peta",
                   element: (
                     <ProtectedRoute requires={[...ready]}>
-                      <MapScreen />
+                      {withSuspense(<MapScreen />, true)}
                     </ProtectedRoute>
                   ),
                 },
@@ -91,7 +140,7 @@ export const router = createBrowserRouter(
                   path: "tryout",
                   element: (
                     <ProtectedRoute requires={[...ready]}>
-                      <TryoutLobbyScreen />
+                      {withSuspense(<TryoutLobbyScreen />, true)}
                     </ProtectedRoute>
                   ),
                 },
@@ -99,7 +148,7 @@ export const router = createBrowserRouter(
                   path: "pohon-skill",
                   element: (
                     <ProtectedRoute requires={[...ready]}>
-                      <SkillTreeScreen />
+                      {withSuspense(<SkillTreeScreen />, true)}
                     </ProtectedRoute>
                   ),
                 },
@@ -107,7 +156,7 @@ export const router = createBrowserRouter(
                   path: "logbook",
                   element: (
                     <ProtectedRoute requires={[...ready]}>
-                      <LogbookScreen />
+                      {withSuspense(<LogbookScreen />, true)}
                     </ProtectedRoute>
                   ),
                 },
@@ -115,7 +164,7 @@ export const router = createBrowserRouter(
                   path: "bab/:id",
                   element: (
                     <ProtectedRoute requires={[...ready]}>
-                      <ChapterScreen />
+                      {withSuspense(<ChapterScreen />)}
                     </ProtectedRoute>
                   ),
                 },
@@ -126,7 +175,7 @@ export const router = createBrowserRouter(
               path: "bab/:id/belajar",
               element: (
                 <ProtectedRoute requires={[...ready]}>
-                  <LearnScreen />
+                  {withSuspense(<LearnScreen />)}
                 </ProtectedRoute>
               ),
             },
@@ -134,7 +183,7 @@ export const router = createBrowserRouter(
               path: "bab/:id/latsol",
               element: (
                 <ProtectedRoute requires={[...ready]}>
-                  <StageScreen stage="latsol" />
+                  {withSuspense(<StageScreen stage="latsol" />)}
                 </ProtectedRoute>
               ),
             },
@@ -142,7 +191,7 @@ export const router = createBrowserRouter(
               path: "bab/:id/review",
               element: (
                 <ProtectedRoute requires={[...ready]}>
-                  <StageScreen key="review" stage="review" />
+                  {withSuspense(<StageScreen key="review" stage="review" />)}
                 </ProtectedRoute>
               ),
             },
@@ -150,37 +199,42 @@ export const router = createBrowserRouter(
               path: "tryout/:packageId",
               element: (
                 <ProtectedRoute requires={[...ready]}>
-                  <TryoutExamScreen />
+                  {withSuspense(<TryoutExamScreen />, true)}
                 </ProtectedRoute>
               ),
             },
             ...(ADMIN_PORTAL_SLUG
-              ? [{ path: ADMIN_PORTAL_SLUG, Component: AdminLoginScreen }]
+              ? [
+                  {
+                    path: ADMIN_PORTAL_SLUG,
+                    element: withSuspense(<AdminLoginScreen />, true),
+                  },
+                ]
               : []),
             {
               path: "admin",
               element: (
                 <ProtectedRoute requires={["admin"]}>
-                  <AdminLayout />
+                  {withSuspense(<AdminLayout />)}
                 </ProtectedRoute>
               ),
               children: [
-                { index: true, Component: AdminOverviewScreen },
-                { path: "pengguna", Component: AdminUsersScreen },
-                { path: "kurikulum", Component: AdminCurriculumScreen },
-                { path: "soal", Component: AdminQuestionsScreen },
-                { path: "kampus", Component: AdminCampusesScreen },
+                { index: true, element: withSuspense(<AdminOverviewScreen />) },
+                { path: "pengguna", element: withSuspense(<AdminUsersScreen />) },
+                { path: "kurikulum", element: withSuspense(<AdminCurriculumScreen />) },
+                { path: "soal", element: withSuspense(<AdminQuestionsScreen />) },
+                { path: "kampus", element: withSuspense(<AdminCampusesScreen />) },
               ],
             },
             {
               path: "ending",
               element: (
                 <ProtectedRoute requires={[...ready]}>
-                  <EndingScreen />
+                  {withSuspense(<EndingScreen />, true)}
                 </ProtectedRoute>
               ),
             },
-            { path: "*", Component: NotFoundScreen },
+            { path: "*", element: withSuspense(<NotFoundScreen />) },
           ],
         },
       ],

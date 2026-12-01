@@ -13,7 +13,10 @@ import { ActionBar, AppScreen, Container } from "../layouts/AppLayout";
 
 /** S2 Pilih kampus dan jurusan (Jalur A). Desktop: kartu kampus di kiri, pilihan di kanan. */
 export function CampusScreen() {
-  const { data, error, loading, reload } = useApi(() => api.getCampuses());
+  const { data, error, loading, reload } = useApi(() => api.getCampuses(), [], {
+    cacheKey: "campuses",
+    staleTimeMs: 5 * 60_000,
+  });
   const { setUser, user } = useAuth();
   const navigate = useNavigate();
   const [campusId, setCampusId] = useState<string | null>(user?.campusId ?? null);

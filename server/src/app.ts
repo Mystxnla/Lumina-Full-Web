@@ -40,12 +40,16 @@ export function createApp() {
     ? new Pool({
         connectionString: process.env.DATABASE_URL,
         max: 5,
+        idleTimeoutMillis: 10_000,
+        connectionTimeoutMillis: 5_000,
       })
     : undefined;
 
-  // Create session table via inline SQL (avoids connect-pg-simple reading table.sql from disk in serverless)
+  // Hindari DDL blocking pada setiap cold start serverless production.
+  // Jalankan otomatis hanya di dev lokal atau jika INIT_SESSION_TABLE=true diset eksplisit.
+  const shouldInitSessionTable = !isProd || process.env.INIT_SESSION_TABLE === "true";
   let sessionTableReady: Promise<void> | null = null;
-  if (pool) {
+  if (pool && shouldInitSessionTable) {
     sessionTableReady = pool
       .query(`
         CREATE TABLE IF NOT EXISTS "session" (
@@ -62,10 +66,11 @@ export function createApp() {
       });
   }
 
-  app.use(async (_req, _res, next) => {
+  app.use(async (_req, res, next) => {
     if (sessionTableReady) {
       await sessionTableReady;
     }
+    res.setHeader("Cache-Control", "private, no-cache");
     next();
   });
 

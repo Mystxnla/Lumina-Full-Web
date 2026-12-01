@@ -16,8 +16,12 @@ const NAMES = { latsol: "Latsol", review: "Review" } as const;
 export function StageScreen({ stage }: { stage: "latsol" | "review" }) {
   const { id = "" } = useParams();
   const navigate = useNavigate();
-  const chapter = useApi(() => api.getChapter(id), [id]);
-  const questions = useApi(() => api.getQuestions(id, stage), [id, stage]);
+  const chapter = useApi(() => api.getChapter(id), [id], {
+    cacheKey: id ? `chapter:${id}` : null,
+  });
+  const questions = useApi(() => api.getQuestions(id, stage), [id, stage], {
+    cacheKey: id ? `questions:${id}:${stage}` : null,
+  });
   const [attempt, setAttempt] = useState(0);
   const [answered, setAnswered] = useState(0);
   const [askLeave, setAskLeave] = useState(false);

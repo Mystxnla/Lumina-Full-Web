@@ -26,7 +26,7 @@ export function TryoutExamScreen() {
   const { packageId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
-  const map = useApi(() => api.getMap());
+  const map = useApi(() => api.getMap(), [], { cacheKey: "map" });
 
   const pkg = getTryoutPackage(packageId);
   const showSavedResult = searchParams.get("hasil") === "1";

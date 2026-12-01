@@ -9,6 +9,7 @@ import {
   StarRating,
 } from "@/lumina-ui";
 import { api } from "../api";
+import { fetchWithCache, getCached } from "../api/cache";
 import { Hint } from "../components/Hint";
 import { JourneyMapBoard, type SubtestDiagnosticMeta } from "../components/JourneyMapBoard";
 import { campusBannerOf } from "../components/PixelSprites";
@@ -56,6 +57,7 @@ function CampusStrip({
             }
           }}
           alt=""
+          decoding="async"
           className="h-full w-full object-cover object-center opacity-80"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#111834]/95 via-[#111834]/72 to-[#111834]/20" />
@@ -118,15 +120,16 @@ function ExpandableChapterCard({
   onToggle: () => void;
   onNavigate: (path: string) => void;
 }) {
-  const [detail, setDetail] = useState<ChapterDetail | null>(null);
+  const [detail, setDetail] = useState<ChapterDetail | null>(
+    () => getCached<ChapterDetail>(`chapter:${chapter.id}`)?.data ?? null,
+  );
   const [loadingDetail, setLoadingDetail] = useState(false);
 
   useEffect(() => {
     if (!expanded || detail) return;
     let cancelled = false;
     setLoadingDetail(true);
-    api
-      .getChapter(chapter.id)
+    fetchWithCache(`chapter:${chapter.id}`, () => api.getChapter(chapter.id))
       .then((res) => {
         if (!cancelled) setDetail(res);
       })
@@ -420,8 +423,8 @@ function SubtestDetailModal({
 
 // ─── Layar utama ──────────────────────────────────────────────────────────────
 export function MapScreen() {
-  const { data, error, loading, reload } = useApi(() => api.getMap());
-  const weakness = useApi(() => api.getWeakness());
+  const { data, error, loading, reload } = useApi(() => api.getMap(), [], { cacheKey: "map" });
+  const weakness = useApi(() => api.getWeakness(), [], { cacheKey: "weakness" });
   const navigate = useNavigate();
   const [openedGroup, setOpenedGroup] = useState<MapSubtestGroup | null>(null);
 

@@ -17,6 +17,23 @@ export default defineConfig(({ mode }) => {
           main: path.resolve(import.meta.dirname, "index.html"),
           kit: path.resolve(import.meta.dirname, "kit.html"),
         },
+        output: {
+          manualChunks(id) {
+            if (!id.includes("node_modules")) return;
+            if (id.includes("react-dom") || id.includes("react-router") || id.includes("/react/")) {
+              return "vendor-react";
+            }
+            if (id.includes("motion") || id.includes("framer-motion")) {
+              return "vendor-motion";
+            }
+            if (id.includes("animejs")) {
+              return "vendor-anime";
+            }
+            if (id.includes("lenis")) {
+              return "vendor-lenis";
+            }
+          },
+        },
       },
     },
     plugins: [react(), tailwindcss()],
